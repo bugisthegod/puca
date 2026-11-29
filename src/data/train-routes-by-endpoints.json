@@ -47,15 +47,15 @@
     "routeId": "BRAY-HOWTH-I",
     "directionId": 1
   },
-  "howth|grand canal dock": {
-    "routeId": "BRAY-HOWTH-I",
-    "directionId": 1
-  },
   "galway (ceannt)|athlone": {
     "routeId": "DUB-GALWAY-I",
     "directionId": 1
   },
   "malahide|greystones": {
+    "routeId": "BRAY-HOWTH-I",
+    "directionId": 1
+  },
+  "howth|grand canal dock": {
     "routeId": "BRAY-HOWTH-I",
     "directionId": 1
   },
@@ -455,15 +455,7 @@
     "routeId": "BRAY-HOWTH-O",
     "directionId": 0
   },
-  "greystones|bray (daly)": {
-    "routeId": "BRAY-HOWTH-O",
-    "directionId": 0
-  },
   "connolly|howth": {
-    "routeId": "BRAY-HOWTH-O",
-    "directionId": 0
-  },
-  "grand canal dock|malahide": {
     "routeId": "BRAY-HOWTH-O",
     "directionId": 0
   },
@@ -472,6 +464,14 @@
     "directionId": 0
   },
   "bray (daly)|howth": {
+    "routeId": "BRAY-HOWTH-O",
+    "directionId": 0
+  },
+  "greystones|bray (daly)": {
+    "routeId": "BRAY-HOWTH-O",
+    "directionId": 0
+  },
+  "grand canal dock|malahide": {
     "routeId": "BRAY-HOWTH-O",
     "directionId": 0
   },
@@ -572,10 +572,6 @@
     "directionId": 1
   },
   "gorey|connolly": {
-    "routeId": "DUB-EUROPORT-I",
-    "directionId": 1
-  },
-  "gorey|bray (daly)": {
     "routeId": "DUB-EUROPORT-I",
     "directionId": 1
   },
