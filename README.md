@@ -91,9 +91,12 @@ local development address. Restart the dev server after changing it.
 For Fly.io, set the same variable before deploying the updated app:
 
 ```bash
-fly secrets set PUBLIC_CARTO_API_KEY='YOUR_KEY' -a puca
-fly deploy -a puca
+fly secrets set --stage PUBLIC_CARTO_API_KEY='YOUR_KEY' -a puca
 ```
+
+Release the staged setting through **Actions → CI / Deploy → Run workflow** on
+**main**. Enable **replace_schedules** for a schedule repair, as described in
+[the release runbook](docs/fly-schedule-db-update.md).
 
 Run locally:
 

@@ -50,6 +50,28 @@ export function snapshotSignature<T>(
 	return items.map(itemSignature).sort().join("\n");
 }
 
+export function singleFlightPoll(
+	poll: (signal: AbortSignal) => Promise<void>,
+	timeoutMs = 30_000,
+) {
+	let activeController: AbortController | null = null;
+
+	async function tick() {
+		if (activeController) return;
+		const controller = new AbortController();
+		activeController = controller;
+		const timer = setTimeout(() => controller.abort(), timeoutMs);
+		try {
+			await poll(controller.signal);
+		} finally {
+			clearTimeout(timer);
+			activeController = null;
+		}
+	}
+
+	return { tick, abort: () => activeController?.abort() };
+}
+
 export function useVehiclePolling(
 	mode: Mode,
 	busOperator: BusOperator,
@@ -93,9 +115,11 @@ export function useVehiclePolling(
 			setDataChangedAt(Date.now());
 		}
 
-		async function fetchTrains() {
+		async function fetchTrains(signal: AbortSignal) {
 			try {
-				const res = await fetch("/api/trains");
+				const res = await fetch("/api/trains", {
+					signal,
+				});
 				if (!res.ok) throw new Error(`HTTP ${res.status}`);
 				const data: Train[] = await res.json();
 				if (cancelled) return;
@@ -112,10 +136,12 @@ export function useVehiclePolling(
 			operator: BusOperator,
 			route: string,
 			direction: string,
+			signal: AbortSignal,
 		) {
 			try {
 				const res = await fetch(
 					`/api/bus/vehicles?operator=${encodeURIComponent(operator)}&route=${encodeURIComponent(route)}&direction=${encodeURIComponent(direction)}`,
+					{ signal },
 				);
 				const realtimeHealth = readRealtimeHealth(res);
 				if (!res.ok) {
@@ -133,9 +159,11 @@ export function useVehiclePolling(
 			}
 		}
 
-		async function fetchAllBuses() {
+		async function fetchAllBuses(signal: AbortSignal) {
 			try {
-				const res = await fetch("/api/bus/vehicles/all");
+				const res = await fetch("/api/bus/vehicles/all", {
+					signal,
+				});
 				const realtimeHealth = readRealtimeHealth(res);
 				if (!res.ok) {
 					if (!cancelled) setBusRealtimeHealth(realtimeHealth);
@@ -180,7 +208,7 @@ export function useVehiclePolling(
 			if (mode !== "train") setTrainsLoaded(false);
 		}
 
-		let poll: (() => void) | null = null;
+		let poll: (signal: AbortSignal) => Promise<void>;
 		let intervalMs = 0;
 		if (mode === "train") {
 			poll = fetchTrains;
@@ -195,7 +223,7 @@ export function useVehiclePolling(
 		} else if (busRoute && busDirection) {
 			const route = busRoute;
 			const direction = busDirection;
-			poll = () => fetchBuses(busOperator, route, direction);
+			poll = (signal) => fetchBuses(busOperator, route, direction, signal);
 			intervalMs = 15_000;
 		} else if (!busRoute) {
 			poll = fetchAllBuses;
@@ -207,11 +235,12 @@ export function useVehiclePolling(
 			return;
 		}
 
+		const { tick, abort } = singleFlightPoll(poll);
 		let interval: ReturnType<typeof setInterval> | null = null;
 		const start = () => {
-			if (interval || !poll) return;
-			poll();
-			interval = setInterval(poll, intervalMs);
+			if (interval) return;
+			void tick();
+			interval = setInterval(tick, intervalMs);
 		};
 		const stop = () => {
 			if (!interval) return;
@@ -227,6 +256,7 @@ export function useVehiclePolling(
 			cancelled = true;
 			document.removeEventListener("visibilitychange", onVisibility);
 			stop();
+			abort();
 		};
 	}, [mode, busOperator, busRoute, busDirection, busRefreshKey, inService]);
 
