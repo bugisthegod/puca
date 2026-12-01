@@ -983,6 +983,7 @@ describe("realtime cache request path", () => {
 
 	test("preserves the provider's service dates in both realtime feeds", async () => {
 		mockServiceHourClock();
+		process.env.NTA_API_KEY = "test-key";
 		const upstream = pendingFetch();
 		globalThis.fetch = upstream.fetch;
 		getGtfsrVehiclePositions();
