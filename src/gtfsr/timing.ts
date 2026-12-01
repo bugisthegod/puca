@@ -1,11 +1,18 @@
+import { dublinSecondsSinceMidnight } from "../utils";
+import type { ScheduledRow } from "./schedules";
+
 export type LiveTripData = {
 	routeId: string;
 	directionId: number;
+	serviceDay?: number;
+	firstObservedDay?: number;
 	stopTimeUpdates: Array<{
 		sequence: number;
 		stopId: string;
 		arrivalDelaySec: number | null;
+		arrivalTime?: number;
 		departureDelaySec: number | null;
+		departureTime?: number;
 		scheduleRelationship: string;
 	}>;
 };
@@ -63,6 +70,20 @@ export function usableDelaySeconds(value: unknown): number | null {
 		Math.abs(value) < 12 * 3600
 		? value
 		: null;
+}
+
+// Use the last stop sequence with a valid realtime arrival delay.
+export function tripEndDelay(live: LiveTripData | undefined): number {
+	let lastSequence = -1;
+	let endDelay = 0;
+	for (const update of live?.stopTimeUpdates ?? []) {
+		const delay = usableDelaySeconds(update.arrivalDelaySec);
+		if (delay !== null && update.sequence > lastSequence) {
+			lastSequence = update.sequence;
+			endDelay = delay;
+		}
+	}
+	return endDelay;
 }
 
 export function getPropagatedDelay(
@@ -129,9 +150,119 @@ export function computeArrivalTiming({
 	return { delaySec, expectedArrivalSec, etaSec, source };
 }
 
-// Live trips span hours, while GTFS counts from the start of the service day
-// (e.g. 25:00). Align the clock to the occurrence nearest the active stop.
-export function tripClockSeconds(nowSec: number, scheduledSec: number): number {
-	const day = 86400;
-	return scheduledSec - nowSec > day / 2 ? nowSec + day : nowSec;
+const DAY_SECONDS = 86400;
+const NOON_SECONDS = DAY_SECONDS / 2;
+export const ENDED_TRIP_BUFFER_SEC = 15 * 60;
+const dublinDate = new Intl.DateTimeFormat("en-CA", {
+	timeZone: "Europe/Dublin",
+	year: "numeric",
+	month: "2-digit",
+	day: "2-digit",
+});
+
+// Store a GTFS calendar date as UTC midnight seconds for calendar arithmetic.
+export function parseServiceDay(date: string | undefined): number | undefined {
+	if (typeof date !== "string" || !/^\d{8}$/.test(date)) return undefined;
+	const isoDate = `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6)}`;
+	const midnight = new Date(`${isoDate}T00:00:00Z`);
+	if (!Number.isFinite(midnight.getTime())) return undefined;
+	if (midnight.toISOString().slice(0, 10) !== isoDate) return undefined;
+	return midnight.getTime() / 1000;
+}
+
+export type TripClock = ReturnType<typeof createTripClock>;
+
+export function sameServiceDay(a?: number, b?: number): boolean {
+	return a === undefined || b === undefined || a === b;
+}
+
+function serviceDayOrigin(day: number): number {
+	// GTFS uses local noon minus 12 elapsed hours. Dublin's offset at UTC
+	// noon is also its offset at local noon.
+	const utcNoon = new Date((day + NOON_SECONDS) * 1000);
+	return day + NOON_SECONDS - dublinSecondsSinceMidnight(utcNoon);
+}
+
+export function resolveUndatedTrip(
+	live: LiveTripData,
+	stops: readonly ScheduledRow[],
+): void {
+	const matches = live.stopTimeUpdates.flatMap((update) => {
+		const { arrivalTime, departureTime, sequence, stopId } = update;
+		if (arrivalTime === undefined && departureTime === undefined) return [];
+		const rows = stops.filter((stop) =>
+			sequence > 0 ? stop.sequence === sequence : stop.stopId === stopId,
+		);
+		return rows.length === 1 && rows[0] ? [{ update, stop: rows[0] }] : [];
+	});
+	for (const { update, stop } of matches) {
+		const time = update.arrivalTime ?? update.departureTime;
+		if (time === undefined) continue;
+		const delay =
+			update.arrivalTime === undefined
+				? update.departureDelaySec
+				: update.arrivalDelaySec;
+		// Removing the schedule offset and delay leaves the service-day origin,
+		// which is within one hour of UTC midnight in Dublin.
+		const day =
+			Math.round(
+				(time - stop.arrivalSec - (usableDelaySeconds(delay) ?? 0)) /
+					DAY_SECONDS,
+			) * DAY_SECONDS;
+		const origin = serviceDayOrigin(day);
+		if (usableDelaySeconds(time - origin - stop.arrivalSec) === null) continue;
+		live.serviceDay = day;
+		for (const { update: event, stop: scheduled } of matches) {
+			if (event.arrivalTime !== undefined) {
+				event.arrivalDelaySec = usableDelaySeconds(
+					event.arrivalTime - origin - scheduled.arrivalSec,
+				);
+			}
+		}
+		return;
+	}
+}
+
+export function createTripClock(now = new Date()) {
+	const { year, month, day } = Object.fromEntries(
+		dublinDate.formatToParts(now).map(({ type, value }) => [type, value]),
+	);
+	const today = Date.UTC(Number(year), Number(month) - 1, Number(day)) / 1000;
+	const epochSeconds = Math.floor(now.getTime() / 1000);
+	const serviceOrigins = new Map<number, number>();
+
+	return {
+		today,
+		onServiceDay(day: number) {
+			let origin = serviceOrigins.get(day);
+			if (origin === undefined) {
+				origin = serviceDayOrigin(day);
+				serviceOrigins.set(day, origin);
+			}
+			return epochSeconds - origin;
+		},
+	};
+}
+
+export function tripClockSeconds(
+	clock: TripClock,
+	scheduledEndSec: number,
+	serviceDay?: number,
+	expectedEndSec = scheduledEndSec,
+	firstObservedDay?: number,
+): number {
+	if (serviceDay !== undefined) return clock.onServiceDay(serviceDay);
+	const day = firstObservedDay ?? clock.today;
+	// An undated overnight update cannot establish that the next run has
+	// begun. Keep it on the earlier instance even when it first arrives late.
+	return clock.onServiceDay(
+		isOvernightTrip(scheduledEndSec, expectedEndSec) ? day - DAY_SECONDS : day,
+	);
+}
+
+export function isOvernightTrip(
+	scheduledEndSec: number,
+	expectedEndSec: number,
+): boolean {
+	return Math.max(scheduledEndSec, expectedEndSec) >= DAY_SECONDS;
 }

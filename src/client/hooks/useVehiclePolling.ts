@@ -54,19 +54,22 @@ export function singleFlightPoll(
 	poll: (signal: AbortSignal) => Promise<void>,
 	timeoutMs = 30_000,
 ) {
-	let inFlight = false;
-	return async () => {
-		if (inFlight) return;
-		inFlight = true;
+	let activeController: AbortController | null = null;
+
+	async function tick() {
+		if (activeController) return;
 		const controller = new AbortController();
+		activeController = controller;
 		const timer = setTimeout(() => controller.abort(), timeoutMs);
 		try {
 			await poll(controller.signal);
 		} finally {
 			clearTimeout(timer);
-			inFlight = false;
+			activeController = null;
 		}
-	};
+	}
+
+	return { tick, abort: () => activeController?.abort() };
 }
 
 export function useVehiclePolling(
@@ -232,7 +235,7 @@ export function useVehiclePolling(
 			return;
 		}
 
-		const tick = singleFlightPoll(poll);
+		const { tick, abort } = singleFlightPoll(poll);
 		let interval: ReturnType<typeof setInterval> | null = null;
 		const start = () => {
 			if (interval) return;
@@ -253,6 +256,7 @@ export function useVehiclePolling(
 			cancelled = true;
 			document.removeEventListener("visibilitychange", onVisibility);
 			stop();
+			abort();
 		};
 	}, [mode, busOperator, busRoute, busDirection, busRefreshKey, inService]);
 

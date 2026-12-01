@@ -91,7 +91,7 @@ describe("vehiclePollingResetKey", () => {
 test("a pending poll skips overlapping ticks and releases the next tick after failure", async () => {
 	const pending = Promise.withResolvers<void>();
 	let calls = 0;
-	const tick = singleFlightPoll(async () => {
+	const { tick } = singleFlightPoll(async () => {
 		if (++calls === 1) await pending.promise;
 	});
 	const first = tick();
@@ -105,7 +105,7 @@ test("a pending poll skips overlapping ticks and releases the next tick after fa
 
 test("a timeout interrupts a pending response body and the next poll gets a fresh signal", async () => {
 	const signals: AbortSignal[] = [];
-	const tick = singleFlightPoll(async (signal) => {
+	const { tick } = singleFlightPoll(async (signal) => {
 		signals.push(signal);
 		if (signals.length > 1) return;
 		const response = new Response(
@@ -122,4 +122,24 @@ test("a timeout interrupts a pending response body and the next poll gets a fres
 	await expect(tick()).rejects.toThrow("aborted");
 	await tick();
 	expect(signals.map((signal) => signal.aborted)).toEqual([true, false]);
+});
+
+test("aborting a poll signals the pending request immediately", async () => {
+	const pendingRequest = Promise.withResolvers<void>();
+	let aborted = false;
+	const { tick, abort } = singleFlightPoll((signal) => {
+		signal.addEventListener(
+			"abort",
+			() => {
+				aborted = true;
+				pendingRequest.resolve();
+			},
+			{ once: true },
+		);
+		return pendingRequest.promise;
+	});
+	const pending = tick();
+	abort();
+	expect(aborted).toBe(true);
+	await expect(pending).resolves.toBeUndefined();
 });

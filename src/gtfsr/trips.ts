@@ -1,5 +1,4 @@
 import type { BusOperator as Operator } from "../types";
-import { dublinSecondsSinceMidnight } from "../utils";
 import {
 	getTripScheduledStops,
 	getTripShapeId,
@@ -9,11 +8,15 @@ import {
 } from "./schedules";
 import {
 	computeArrivalTiming,
+	createTripClock,
 	findClosestTripStop,
 	type GpsInferredDelay,
 	type LiveTripData,
+	sameServiceDay,
+	type TripClock,
 	type TripStopPoint,
 	tripClockSeconds,
+	tripEndDelay,
 	usableDelaySeconds,
 } from "./timing";
 import type { RawTripUpdateMap } from "./tripUpdates";
@@ -134,7 +137,9 @@ function inferDelayFromVehiclePosition(
 	scheduledRows: ScheduledRow[],
 	stops: StopsDict,
 	vehicle: { lat: number; lng: number } | null,
-	nowSec: number,
+	clock: TripClock,
+	serviceDay?: number,
+	live?: LiveTripData,
 ): GpsInferredDelay | null {
 	if (!vehicle || scheduledRows.length === 0) return null;
 	const tripStopCoords = scheduledRows.flatMap((row): TripStopPoint[] => {
@@ -152,11 +157,18 @@ function inferDelayFromVehiclePosition(
 	});
 	const best = findClosestTripStop(vehicle, tripStopCoords);
 	if (!best || best.arrivalSec === undefined) return null;
+	const tripEndSec = scheduledRows.at(-1)?.arrivalSec ?? best.arrivalSec;
 	return {
 		fromSequence: best.sequence,
 		delaySec: Math.max(
 			0,
-			tripClockSeconds(nowSec, best.arrivalSec) - best.arrivalSec,
+			tripClockSeconds(
+				clock,
+				tripEndSec,
+				serviceDay,
+				tripEndSec + tripEndDelay(live),
+				live?.firstObservedDay,
+			) - best.arrivalSec,
 		),
 	};
 }
@@ -166,24 +178,29 @@ export function getBusTripStopsFromCache({
 	tripId,
 	tripUpdates,
 	vehicles,
-	nowSec = dublinSecondsSinceMidnight(),
+	clock = createTripClock(),
 }: {
 	operator: Operator;
 	tripId: string;
 	tripUpdates: RawTripUpdateMap;
 	vehicles: readonly GtfsVehiclePosition[];
-	nowSec?: number;
+	clock?: TripClock;
 }): TripUpdate | null {
 	const stops = operatorStops[operator];
-	const liveTrip = tripUpdates.get(tripId);
+	const update = tripUpdates.get(tripId);
 	const scheduledRows = getTripScheduledStops(operator, tripId);
 	const shapeId = getTripShapeId(operator, tripId);
 	const vehicle = vehicles.find((v) => v.tripId === tripId) ?? null;
+	const liveTrip = sameServiceDay(update?.serviceDay, vehicle?.serviceDay)
+		? update
+		: undefined;
 	const gpsInferredDelay = inferDelayFromVehiclePosition(
 		scheduledRows,
 		stops,
 		vehicle,
-		nowSec,
+		clock,
+		vehicle?.serviceDay ?? liveTrip?.serviceDay,
+		liveTrip,
 	);
 	return mergeTripStops(
 		tripId,

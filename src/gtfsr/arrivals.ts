@@ -11,12 +11,16 @@ import {
 } from "./schedules";
 import {
 	computeArrivalTiming,
+	ENDED_TRIP_BUFFER_SEC,
 	findClosestTripStop,
+	isOvernightTrip,
 	type LiveTripData,
+	sameServiceDay,
 	sortedStopTimeUpdates,
+	type TripClock,
 	type TripStopPoint,
 	tripClockSeconds,
-	usableDelaySeconds,
+	tripEndDelay,
 } from "./timing";
 
 type StopArrivalRow = {
@@ -27,6 +31,7 @@ type StopArrivalRow = {
 
 export type BusArrivalVehicle = {
 	tripId: string;
+	serviceDay?: number;
 	routeId: string;
 	directionId: number;
 	lat: number;
@@ -65,7 +70,7 @@ export type BusStopArrivalsInput = {
 	limit?: number;
 	tripUpdates: ReadonlyMap<string, LiveTripData>;
 	vehicles: readonly BusArrivalVehicle[];
-	nowSec: number;
+	clock: TripClock;
 };
 
 // "Stale" flag attached to each returned vehicle: true when the trip NTA has
@@ -76,43 +81,43 @@ export type BusStopArrivalsInput = {
 // that the popup's schedule may be for a completed trip, not the one the bus
 // is actually running. Genuinely late buses keep reporting growing delays
 // that push the effective end forward, so they stay non-stale until truly done.
-const ENDED_TRIP_BUFFER_SEC = 15 * 60;
-
 export function isTripEnded(
 	operator: Operator,
 	tripId: string,
-	nowSec: number,
+	clock: TripClock,
 	tripUpdates: ReadonlyMap<string, LiveTripData>,
+	vehicleServiceDay?: number,
 ): boolean {
 	const lastStopSec = getTripLastStopSec(operator, tripId);
-	if (lastStopSec === null) return false; // unknown trip -> keep (conservative)
+	if (lastStopSec === null) return false;
+	const update = tripUpdates.get(tripId);
+	const live = sameServiceDay(update?.serviceDay, vehicleServiceDay)
+		? update
+		: undefined;
+	const serviceDay = vehicleServiceDay ?? live?.serviceDay;
+	const expectedEndSec = lastStopSec + tripEndDelay(live);
+	const nowSec = tripClockSeconds(
+		clock,
+		lastStopSec,
+		serviceDay,
+		expectedEndSec,
+		live?.firstObservedDay,
+	);
+	return scheduledTripEnded(expectedEndSec, nowSec);
+}
 
-	// Shift the effective end time forward by the latest reported delay so
-	// genuinely late buses are protected - their TripUpdate keeps reporting
-	// larger delays as they run behind, pushing the end past `now`. Stale
-	// predictions (trip actually ended but NTA didn't clear TripUpdates) leave
-	// small/old delays that don't save them once `now` rolls past.
-	const live = tripUpdates.get(tripId);
-	let endDelay = 0;
-	if (live) {
-		let maxSeq = -1;
-		for (const stu of live.stopTimeUpdates) {
-			const delay = usableDelaySeconds(stu.arrivalDelaySec);
-			if (delay !== null && stu.sequence > maxSeq) {
-				maxSeq = stu.sequence;
-				endDelay = delay;
-			}
-		}
-	}
-
+function scheduledTripEnded(
+	expectedEndSec: number | null,
+	nowSec: number,
+): boolean {
 	return (
-		tripClockSeconds(nowSec, lastStopSec) >
-		lastStopSec + endDelay + ENDED_TRIP_BUFFER_SEC
+		expectedEndSec !== null && nowSec > expectedEndSec + ENDED_TRIP_BUFFER_SEC
 	);
 }
 
 // Pure per-row decision used by getBusStopArrivals. Extracted so the filter
 // rules can be unit-tested without mocking SQLite, NTA, or the date clock.
+// nowSec is already relative to this trip's service day.
 // GPS-first: when we have a vehicle ping, its closest-stop sequence is the
 // authoritative "where is the bus" signal. NTA's stopTimeUpdates is fallback.
 export function decideStopArrival(
@@ -122,7 +127,6 @@ export function decideStopArrival(
 	tripStopCoords: TripStopPoint[],
 	nowSec: number,
 ): StopArrivalDecision {
-	nowSec = tripClockSeconds(nowSec, row.arrival_sec);
 	// A diversion can skip this stop even while GPS shows the bus upstream.
 	// Only this exact stop occurrence is affected; do not propagate SKIPPED.
 	if (
@@ -184,7 +188,6 @@ export function decideScheduleVehicleArrival(
 	tripStopCoords: TripStopPoint[],
 	nowSec: number,
 ): StopArrivalDecision {
-	nowSec = tripClockSeconds(nowSec, row.arrival_sec);
 	const closestStop = findClosestTripStop(vehicle, tripStopCoords);
 	const vehicleSeq = closestStop?.sequence ?? null;
 	const vehicleScheduledArrivalSec = closestStop?.arrivalSec ?? null;
@@ -217,16 +220,12 @@ export function decideScheduleVehicleArrival(
 }
 
 export function shouldConsiderStopArrivalTrip(
-	operator: Operator,
-	tripId: string,
+	live: LiveTripData | undefined,
 	hasVehicle: boolean,
-	tripUpdates: ReadonlyMap<string, LiveTripData>,
+	expectedEndSec: number | null,
 	nowSec: number,
 ): boolean {
-	const live = tripUpdates.get(tripId);
-	if (!live && !hasVehicle) return false;
-	if (live && isTripEnded(operator, tripId, nowSec, tripUpdates)) return false;
-	return true;
+	return live ? !scheduledTripEnded(expectedEndSec, nowSec) : hasVehicle;
 }
 
 // SQLite default SQLITE_MAX_VARIABLE_NUMBER is 999. Chunk well below that
@@ -290,7 +289,7 @@ export async function getBusStopArrivals({
 	limit = 15,
 	tripUpdates,
 	vehicles,
-	nowSec,
+	clock,
 }: BusStopArrivalsInput): Promise<BusStopArrival[]> {
 	if (!operatorStops[operator][stopId]) return [];
 	const db = getScheduleDb(operator);
@@ -323,7 +322,10 @@ export async function getBusStopArrivals({
 	// actually reached yet, causing the trip to disappear from arrivals.
 	const vehicleByTripId = new Map<string, BusArrivalVehicle>();
 	for (const v of vehicles) {
-		if (v.tripId) vehicleByTripId.set(v.tripId, v);
+		const live = tripUpdates.get(v.tripId);
+		if (v.tripId && sameServiceDay(live?.serviceDay, v.serviceDay)) {
+			vehicleByTripId.set(v.tripId, v);
+		}
 	}
 
 	const routes = operatorRoutes[operator];
@@ -335,21 +337,44 @@ export async function getBusStopArrivals({
 	// Filter to live, non-ended trips first. Trips with GPS but no TripUpdate are
 	// kept as conservative fallback candidates; NTA sometimes emits a vehicle
 	// position without the matching per-stop prediction.
-	const activeRows = rows.filter((r) => {
-		return shouldConsiderStopArrivalTrip(
-			operator,
-			r.trip_id,
-			vehicleByTripId.has(r.trip_id),
-			tripUpdates,
-			nowSec,
+	const activeRows = rows.flatMap((r) => {
+		const vehicle = vehicleByTripId.get(r.trip_id);
+		const live = tripUpdates.get(r.trip_id);
+		if (!vehicle && !live) return [];
+		const lastStopSec = getTripLastStopSec(operator, r.trip_id);
+		const scheduledEndSec = lastStopSec ?? r.arrival_sec;
+		const expectedEndSec = scheduledEndSec + tripEndDelay(live);
+		const serviceDay = live?.serviceDay ?? vehicle?.serviceDay;
+		const nowSec = tripClockSeconds(
+			clock,
+			scheduledEndSec,
+			serviceDay,
+			expectedEndSec,
+			live?.firstObservedDay,
 		);
+		// A GPS-only hit must not revive an expired, unresolved overnight run.
+		if (
+			!live &&
+			serviceDay === undefined &&
+			isOvernightTrip(scheduledEndSec, expectedEndSec) &&
+			scheduledTripEnded(expectedEndSec, nowSec)
+		)
+			return [];
+		return shouldConsiderStopArrivalTrip(
+			live,
+			!!vehicle,
+			lastStopSec === null ? null : expectedEndSec,
+			nowSec,
+		)
+			? [{ ...r, live, vehicle, nowSec }]
+			: [];
 	});
 
 	// Collect vehicle-equipped trip IDs (deduped) from the pruned set, then
 	// fetch all trip stops in one batched query instead of N individual calls.
 	const vehicleTripIds = new Set<string>();
 	for (const r of activeRows) {
-		if (vehicleByTripId.has(r.trip_id)) {
+		if (r.vehicle) {
 			vehicleTripIds.add(r.trip_id);
 		}
 	}
@@ -359,12 +384,10 @@ export async function getBusStopArrivals({
 
 	const candidates: BusStopArrival[] = [];
 	for (const r of activeRows) {
-		const live = tripUpdates.get(r.trip_id);
-
 		// Build trip stop coords from the pre-fetched batch lookup. Vehicles
 		// without cached stops (DB missing) fall back to empty coords - decision
 		// uses NTA stopTimeUpdates alone.
-		const vehicle = vehicleByTripId.get(r.trip_id);
+		const { live, vehicle } = r;
 		let tripStopCoords: Array<{
 			sequence: number;
 			lat: number;
@@ -391,12 +414,12 @@ export async function getBusStopArrivals({
 		}
 
 		const decision = live
-			? decideStopArrival(r, live, vehicle ?? null, tripStopCoords, nowSec)
+			? decideStopArrival(r, live, vehicle ?? null, tripStopCoords, r.nowSec)
 			: decideScheduleVehicleArrival(
 					r,
 					vehicle ?? null,
 					tripStopCoords,
-					nowSec,
+					r.nowSec,
 				);
 		if (!decision.keep) continue;
 		const { etaSec, delaySec, vehicleSeq, etaSource } = decision;
@@ -426,7 +449,7 @@ export async function getBusStopArrivals({
 				vehicleSeq === null ? null : Math.max(0, r.stop_sequence - vehicleSeq),
 			etaSource,
 			direction: dirKey,
-			status: vehicleByTripId.has(r.trip_id) ? "running" : "scheduled",
+			status: vehicle ? "running" : "scheduled",
 		});
 	}
 
