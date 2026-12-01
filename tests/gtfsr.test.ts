@@ -21,10 +21,11 @@ import {
 	searchBusStops,
 	shouldConsiderStopArrivalTrip,
 } from "../src/gtfsr";
+import { activeTripInstances } from "../src/gtfsr/arrivals";
 import {
 	createTripClock,
 	parseServiceDay,
-	resolveUndatedTrip,
+	resolveTripStopUpdates,
 	tripClockSeconds,
 	tripEndDelay,
 } from "../src/gtfsr/timing";
@@ -541,14 +542,14 @@ describe("realtime cache request path", () => {
 
 		function expectCandidate(keep: boolean) {
 			const update = getCachedTripUpdates().get("T1");
-			expect(update?.firstObservedDay).toBe(parseServiceDay("20261201"));
+			expect(update?.firstObservation?.day).toBe(parseServiceDay("20261201"));
 			const end = scheduledEnd + tripEndDelay(update);
 			const tripTime = tripClockSeconds(
 				createTripClock(),
 				scheduledEnd,
 				update?.serviceDay,
 				end,
-				update?.firstObservedDay,
+				update?.firstObservation,
 			);
 			expect(shouldConsiderStopArrivalTrip(update, false, end, tripTime)).toBe(
 				keep,
@@ -1545,7 +1546,7 @@ test("an absolute stop time preserves a genuine future overnight arrival", () =>
 			},
 		],
 	};
-	resolveUndatedTrip(live, [
+	resolveTripStopUpdates(live, [
 		{ sequence: 1, stopId: "A", arrivalSec: row.arrival_sec },
 	]);
 	expect(live.serviceDay).toBe(parseServiceDay("20260102"));
@@ -1573,7 +1574,7 @@ test("an absolute stop time identifies a completed overnight run independently o
 			},
 		],
 	};
-	resolveUndatedTrip(live, [row]);
+	resolveTripStopUpdates(live, [row]);
 	expect(live.serviceDay).toBe(parseServiceDay("20260101"));
 	expect(tripEndDelay(live)).toBe(1800);
 	const clock = winterClockAt(6 * 3600 + 46 * 60);
@@ -1621,14 +1622,14 @@ test("an undated overnight trip stays on the prior service day past its schedule
 			etaSec: (30 - minute) * 60,
 		});
 	}
-	const firstObservedDay = winterClockAt(6 * 3600 + 14 * 60).today;
+	const firstObservation = winterClockAt(6 * 3600 + 14 * 60).observation;
 	for (const seconds of [6 * 3600 + 46 * 60, 18 * 3600 + 31 * 60]) {
 		const nowSec = tripClockSeconds(
 			winterClockAt(seconds),
 			scheduledEndSec,
 			undefined,
 			expectedEndSec,
-			firstObservedDay,
+			firstObservation,
 		);
 		expect(
 			shouldConsiderStopArrivalTrip(live, false, expectedEndSec, nowSec),
@@ -1733,4 +1734,172 @@ test("day-sized bus delays fall back without capping the scheduled wait", () => 
 		etaSec: 90,
 		etaSource: "nta",
 	});
+});
+
+describe("arrival instances across service days", () => {
+	const bounds = { startSec: 23 * 3600 + 40 * 60, endSec: 24 * 3600 + 10 * 60 };
+	const evening = createTripClock(new Date("2026-12-01T23:50:00Z"));
+	const vehicle = {
+		tripId: "T1",
+		routeId: "R1",
+		directionId: 0,
+		lat: 53,
+		lng: -6,
+	};
+	const update: LiveTripData = {
+		routeId: "R1",
+		directionId: 0,
+		stopTimeUpdates: [],
+	};
+
+	test("keeps an undated evening run through midnight and expires it after the buffer", () => {
+		const live = {
+			...update,
+			firstObservation: createTripClock(new Date("2026-12-01T23:39:00Z"))
+				.observation,
+		};
+		for (const [iso, eta] of [
+			["2026-12-01T23:50:00Z", 1200],
+			["2026-12-02T00:05:00Z", 300],
+		] as const) {
+			const clock = createTripClock(new Date(iso));
+			for (const instance of [
+				activeTripInstances(live, [], bounds, bounds.endSec, clock),
+				activeTripInstances(undefined, [vehicle], bounds, bounds.endSec, clock),
+			]) {
+				expect(instance).toHaveLength(1);
+				expect(bounds.endSec - instance[0]!.nowSec).toBe(eta);
+			}
+		}
+		const morning = createTripClock(new Date("2026-12-02T06:00:00Z"));
+		expect(
+			activeTripInstances(live, [], bounds, bounds.endSec, morning),
+		).toEqual([]);
+	});
+
+	test("an undated skipped-stop update observed yesterday cannot suppress today's GPS", () => {
+		const old = {
+			...update,
+			firstObservation: createTripClock(new Date("2026-11-30T23:40:00Z"))
+				.observation,
+			stopTimeUpdates: [
+				{
+					sequence: 2,
+					stopId: "S2",
+					scheduleRelationship: "SKIPPED",
+					arrivalDelaySec: null,
+					departureDelaySec: null,
+				},
+			],
+		};
+		const gps = { ...vehicle, serviceDay: evening.today };
+		expect(
+			activeTripInstances(old, [gps], bounds, bounds.endSec, evening),
+		).toMatchObject([{ live: undefined, vehicle: gps }]);
+	});
+
+	test("a fresh GPS-only run 16 minutes late keeps its five-minute ETA", () => {
+		const clock = createTripClock(new Date("2026-12-01T12:16:00Z"));
+		const endSec = 12 * 3600;
+		const bounds = { startSec: endSec - 1800, endSec };
+		const gps = {
+			...vehicle,
+			serviceDay: clock.today,
+			timestamp: clock.epochSeconds - 10,
+		};
+		const [instance] = activeTripInstances(
+			undefined,
+			[gps],
+			bounds,
+			endSec,
+			clock,
+		);
+		expect(instance).toBeDefined();
+		expect(
+			decideScheduleVehicleArrival(
+				{ stop_sequence: 2, arrival_sec: endSec },
+				gps,
+				[{ ...gps, sequence: 1, arrivalSec: endSec - 300 }],
+				instance!.nowSec,
+			),
+		).toMatchObject({ keep: true, etaSec: 300 });
+		expect(
+			activeTripInstances(
+				undefined,
+				[{ ...gps, timestamp: clock.epochSeconds - 600 }],
+				bounds,
+				endSec,
+				clock,
+			),
+		).toEqual([]);
+	});
+
+	test("keeps each current feed when the other feed still refers to yesterday", () => {
+		const yesterday = evening.today - 86400;
+		const gps = { ...vehicle, serviceDay: evening.today };
+		const prediction = { ...update, serviceDay: evening.today };
+		expect(
+			activeTripInstances(
+				{ ...update, serviceDay: yesterday },
+				[gps],
+				bounds,
+				bounds.endSec,
+				evening,
+			),
+		).toMatchObject([{ vehicle: gps, live: undefined }]);
+		const oldGps = { ...vehicle, serviceDay: yesterday };
+		expect(
+			activeTripInstances(prediction, [oldGps], bounds, bounds.endSec, evening),
+		).toMatchObject([{ live: prediction, vehicle: undefined }]);
+		expect(
+			activeTripInstances(undefined, [oldGps], bounds, bounds.endSec, evening),
+		).toEqual([]);
+	});
+});
+
+test("absolute times keyed by stop ID propagate from their matched sequences", () => {
+	const day = Date.UTC(2026, 11, 1) / 1000;
+	const live: LiveTripData = {
+		routeId: "R1",
+		directionId: 0,
+		stopTimeUpdates: [
+			{ stopId: "S2", arrivalTime: day + 1160 },
+			{ stopId: "S4", arrivalTime: day + 1480 },
+		].map((event) => ({
+			...event,
+			sequence: 0,
+			arrivalDelaySec: null,
+			departureDelaySec: null,
+			scheduleRelationship: "SCHEDULED",
+		})),
+	};
+	resolveTripStopUpdates(live, scheduledFour);
+	expect(
+		mergeTripStops("T1", scheduledFour, live, stops)?.stops.map(
+			(stop) => stop.arrivalDelaySec,
+		),
+	).toEqual([null, 60, 60, 180]);
+});
+
+test("dated delay-only updates keyed by stop ID begin at the matched stop", () => {
+	const live: LiveTripData = {
+		routeId: "R1",
+		directionId: 0,
+		serviceDay: parseServiceDay("20261201"),
+		stopTimeUpdates: [
+			{
+				sequence: 0,
+				stopId: "S2",
+				scheduleRelationship: "SCHEDULED",
+				arrivalDelaySec: 60,
+				departureDelaySec: null,
+			},
+		],
+	};
+	resolveTripStopUpdates(live, scheduledFour);
+	expect(
+		mergeTripStops("T1", scheduledFour, live, stops)?.stops.map(
+			(stop) => stop.arrivalDelaySec,
+		),
+	).toEqual([null, 60, 60, 60]);
 });

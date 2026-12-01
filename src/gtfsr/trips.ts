@@ -12,7 +12,7 @@ import {
 	findClosestTripStop,
 	type GpsInferredDelay,
 	type LiveTripData,
-	sameServiceDay,
+	matchesVehicleServiceDay,
 	type TripClock,
 	type TripStopPoint,
 	tripClockSeconds,
@@ -167,7 +167,8 @@ function inferDelayFromVehiclePosition(
 				tripEndSec,
 				serviceDay,
 				tripEndSec + tripEndDelay(live),
-				live?.firstObservedDay,
+				live?.firstObservation,
+				scheduledRows[0]?.arrivalSec,
 			) - best.arrivalSec,
 		),
 	};
@@ -191,7 +192,7 @@ export function getBusTripStopsFromCache({
 	const scheduledRows = getTripScheduledStops(operator, tripId);
 	const shapeId = getTripShapeId(operator, tripId);
 	const vehicle = vehicles.find((v) => v.tripId === tripId) ?? null;
-	const liveTrip = sameServiceDay(update?.serviceDay, vehicle?.serviceDay)
+	const liveTrip = matchesVehicleServiceDay(update, vehicle?.serviceDay)
 		? update
 		: undefined;
 	const gpsInferredDelay = inferDelayFromVehiclePosition(

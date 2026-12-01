@@ -7,7 +7,7 @@ import {
 	createTripClock,
 	type LiveTripData,
 	parseServiceDay,
-	resolveUndatedTrip,
+	resolveTripStopUpdates,
 } from "./timing";
 
 const NTA_TRIP_UPDATES_URL =
@@ -142,7 +142,7 @@ async function fetchTripUpdates(refreshId: number): Promise<void> {
 		const data = await res.json();
 		const entities: GtfsTripUpdateEntity[] = data.entity ?? [];
 		const map: RawTripUpdateMap = new Map();
-		const observedClock = createTripClock();
+		const observation = createTripClock().observation;
 
 		for (const entity of entities) {
 			const tu = entity.trip_update;
@@ -150,7 +150,7 @@ async function fetchTripUpdates(refreshId: number): Promise<void> {
 			if (!tripId) continue;
 
 			const serviceDay = parseServiceDay(tu.trip?.start_date);
-			// Stop IDs are resolved against the operator's schedules at read time.
+			// Keep the raw stop ID for matching updates that omit stop_sequence.
 			const stopTimeUpdates = (tu.stop_time_update ?? []).map((s) => ({
 				sequence: s.stop_sequence ?? 0,
 				stopId: s.stop_id ?? "",
@@ -169,25 +169,29 @@ async function fetchTripUpdates(refreshId: number): Promise<void> {
 				stopTimeUpdates,
 			};
 			if (
-				serviceDay === undefined &&
 				stopTimeUpdates.some(
-					({ arrivalTime, departureTime }) =>
-						arrivalTime !== undefined || departureTime !== undefined,
+					({ sequence, stopId, arrivalTime, departureTime }) =>
+						(sequence === 0 && !!stopId) ||
+						(serviceDay === undefined &&
+							(arrivalTime !== undefined || departureTime !== undefined)),
 				)
 			) {
 				const operator = OPERATORS.find((op) =>
 					operatorRouteById[op].has(update.routeId),
 				);
 				if (operator)
-					resolveUndatedTrip(update, getTripScheduledStops(operator, tripId));
+					resolveTripStopUpdates(
+						update,
+						getTripScheduledStops(operator, tripId),
+					);
 			}
 			if (update.serviceDay === undefined) {
 				const timestamp = epochSeconds(tu.timestamp);
-				update.firstObservedDay =
-					tripUpdateCache?.get(tripId)?.firstObservedDay ??
+				update.firstObservation =
+					tripUpdateCache?.get(tripId)?.firstObservation ??
 					(timestamp === undefined
-						? observedClock.today
-						: createTripClock(new Date(timestamp * 1000)).today);
+						? observation
+						: createTripClock(new Date(timestamp * 1000)).observation);
 			}
 			map.set(tripId, update);
 		}

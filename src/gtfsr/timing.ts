@@ -5,7 +5,7 @@ export type LiveTripData = {
 	routeId: string;
 	directionId: number;
 	serviceDay?: number;
-	firstObservedDay?: number;
+	firstObservation?: TripObservation;
 	stopTimeUpdates: Array<{
 		sequence: number;
 		stopId: string;
@@ -151,6 +151,7 @@ export function computeArrivalTiming({
 }
 
 const DAY_SECONDS = 86400;
+const PRE_DEPARTURE_WINDOW_SEC = 15 * 60;
 const NOON_SECONDS = DAY_SECONDS / 2;
 export const ENDED_TRIP_BUFFER_SEC = 15 * 60;
 const dublinDate = new Intl.DateTimeFormat("en-CA", {
@@ -170,10 +171,18 @@ export function parseServiceDay(date: string | undefined): number | undefined {
 	return midnight.getTime() / 1000;
 }
 
+type TripObservation = { day: number; seconds: number };
+
 export type TripClock = ReturnType<typeof createTripClock>;
 
-export function sameServiceDay(a?: number, b?: number): boolean {
-	return a === undefined || b === undefined || a === b;
+export function matchesVehicleServiceDay(
+	update?: LiveTripData,
+	vehicleDay?: number,
+): boolean {
+	if (vehicleDay === undefined || !update) return true;
+	if (update.serviceDay !== undefined) return update.serviceDay === vehicleDay;
+	// An observation after midnight can still describe the previous service day.
+	return !update.firstObservation || update.firstObservation.day >= vehicleDay;
 }
 
 function serviceDayOrigin(day: number): number {
@@ -183,18 +192,21 @@ function serviceDayOrigin(day: number): number {
 	return day + NOON_SECONDS - dublinSecondsSinceMidnight(utcNoon);
 }
 
-export function resolveUndatedTrip(
+export function resolveTripStopUpdates(
 	live: LiveTripData,
 	stops: readonly ScheduledRow[],
 ): void {
 	const matches = live.stopTimeUpdates.flatMap((update) => {
-		const { arrivalTime, departureTime, sequence, stopId } = update;
-		if (arrivalTime === undefined && departureTime === undefined) return [];
+		const { sequence, stopId } = update;
 		const rows = stops.filter((stop) =>
 			sequence > 0 ? stop.sequence === sequence : stop.stopId === stopId,
 		);
-		return rows.length === 1 && rows[0] ? [{ update, stop: rows[0] }] : [];
+		const stop = rows.length === 1 ? rows[0] : undefined;
+		if (!stop) return [];
+		update.sequence = stop.sequence;
+		return [{ update, stop }];
 	});
+	if (live.serviceDay !== undefined) return;
 	for (const { update, stop } of matches) {
 		const time = update.arrivalTime ?? update.departureTime;
 		if (time === undefined) continue;
@@ -233,6 +245,10 @@ export function createTripClock(now = new Date()) {
 
 	return {
 		today,
+		epochSeconds,
+		get observation(): TripObservation {
+			return { day: today, seconds: this.onServiceDay(today) };
+		},
 		onServiceDay(day: number) {
 			let origin = serviceOrigins.get(day);
 			if (origin === undefined) {
@@ -249,15 +265,20 @@ export function tripClockSeconds(
 	scheduledEndSec: number,
 	serviceDay?: number,
 	expectedEndSec = scheduledEndSec,
-	firstObservedDay?: number,
+	firstObservation?: TripObservation,
+	scheduledStartSec?: number,
 ): number {
 	if (serviceDay !== undefined) return clock.onServiceDay(serviceDay);
-	const day = firstObservedDay ?? clock.today;
-	// An undated overnight update cannot establish that the next run has
-	// begun. Keep it on the earlier instance even when it first arrives late.
-	return clock.onServiceDay(
-		isOvernightTrip(scheduledEndSec, expectedEndSec) ? day - DAY_SECONDS : day,
-	);
+	const day = firstObservation?.day ?? clock.today;
+	if (!isOvernightTrip(scheduledEndSec, expectedEndSec))
+		return clock.onServiceDay(day);
+	// A vehicle can report before its scheduled departure. Use a short
+	// pre-departure window so a morning observation cannot revive tonight's run.
+	const observedSec = firstObservation?.seconds ?? clock.onServiceDay(day);
+	const startedToday =
+		scheduledStartSec !== undefined &&
+		observedSec >= scheduledStartSec - PRE_DEPARTURE_WINDOW_SEC;
+	return clock.onServiceDay(startedToday ? day : day - DAY_SECONDS);
 }
 
 export function isOvernightTrip(
