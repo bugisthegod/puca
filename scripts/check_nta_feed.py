@@ -4,9 +4,10 @@ import csv
 import json
 import shutil
 import sqlite3
+import subprocess
 import sys
 import tempfile
-import urllib.request
+import time
 import zipfile
 from pathlib import Path
 
@@ -84,14 +85,28 @@ def extract_zip(zip_path: Path, temp_dir: Path) -> Path:
 
 def download_latest_zip(temp_dir: Path) -> Path:
     zip_path = temp_dir / "GTFS_Realtime.zip"
-    print(f"Downloading latest GTFS zip: {NTA_ZIP_URL}")
-    with urllib.request.urlopen(NTA_ZIP_URL) as response:
-        with zip_path.open("wb") as f:
-            while True:
-                chunk = response.read(1024 * 1024)
-                if not chunk:
-                    break
-                f.write(chunk)
+    # Match the workflow's cache-busting URL when looking for the latest feed.
+    url = f"{NTA_ZIP_URL}?_={int(time.time())}"
+    print(f"Downloading latest GTFS zip: {NTA_ZIP_URL}", flush=True)
+    try:
+        subprocess.run(
+            [
+                "curl", "--fail", "--location",
+                "--connect-timeout", "15", "--max-time", "1800",
+                "--speed-limit", "1024", "--speed-time", "30",
+                "--retry", "2", "--retry-delay", "5", "--retry-max-time", "90",
+                "--output", str(zip_path), url,
+            ],
+            check=True,
+        )
+    except (FileNotFoundError, subprocess.CalledProcessError) as exc:
+        detail = "curl is required" if isinstance(exc, FileNotFoundError) else f"curl exited with code {exc.returncode}"
+        raise RuntimeError(
+            f"GTFS download failed ({detail}). "
+            "To check a manually downloaded file, run "
+            "python3 scripts/check_nta_feed.py --zip /path/to/GTFS_Realtime.zip"
+        ) from exc
+    print("Download complete. Extracting GTFS files...", flush=True)
     return zip_path
 
 
