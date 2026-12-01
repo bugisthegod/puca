@@ -1414,3 +1414,61 @@ describe("getTrainRouteShape", () => {
 		expect(getTrainRouteShape("Atlantis", "Narnia")).toBeNull();
 	});
 });
+
+test("bus stop ETA counts minutes across the GTFS service day boundary", () => {
+	const row = { stop_sequence: 2, arrival_sec: 25 * 3600 + 240 };
+	const live = { routeId: "route", directionId: 0, stopTimeUpdates: [] };
+	expect(decideStopArrival(row, live, null, [], 3600)).toMatchObject({
+		keep: true,
+		etaSec: 240,
+	});
+	expect(
+		decideScheduleVehicleArrival(
+			row,
+			{ lat: 53, lng: -6 },
+			[{ sequence: 1, lat: 53, lng: -6, arrivalSec: 25 * 3600 - 60 }],
+			3600,
+		),
+	).toMatchObject({ keep: true, etaSec: 300, delaySec: 60 });
+});
+
+test("day-sized bus delays fall back without capping the scheduled wait", () => {
+	const now = 15 * 60;
+	const row = { stop_sequence: 2, arrival_sec: 86400 + now };
+	const update = {
+		sequence: 2,
+		stopId: "B",
+		arrivalDelaySec: 86400,
+		departureDelaySec: null,
+		scheduleRelationship: "SCHEDULED",
+	};
+	const live = { routeId: "R", directionId: 0, stopTimeUpdates: [update] };
+	const decide = (arrival_sec: number) =>
+		decideStopArrival({ ...row, arrival_sec }, live, null, [], now);
+	expect(decide(row.arrival_sec)).toMatchObject({
+		keep: true,
+		etaSec: 0,
+		etaSource: "schedule",
+	});
+	expect(decide(row.arrival_sec + 261 * 60)).toMatchObject({
+		keep: true,
+		etaSec: 261 * 60,
+		etaSource: "schedule",
+	});
+	const vehicle = { lat: 53, lng: -6 };
+	expect(
+		decideStopArrival(
+			row,
+			live,
+			vehicle,
+			[{ ...vehicle, sequence: 1, arrivalSec: row.arrival_sec - 180 }],
+			now,
+		),
+	).toMatchObject({ keep: true, etaSec: 180, etaSource: "gps-inferred" });
+	live.stopTimeUpdates.unshift({ ...update, sequence: 1, arrivalDelaySec: 90 });
+	expect(decide(row.arrival_sec)).toMatchObject({
+		keep: true,
+		etaSec: 90,
+		etaSource: "nta",
+	});
+});

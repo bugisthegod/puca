@@ -15,6 +15,8 @@ import {
 	type LiveTripData,
 	sortedStopTimeUpdates,
 	type TripStopPoint,
+	tripClockSeconds,
+	usableDelaySeconds,
 } from "./timing";
 
 type StopArrivalRow = {
@@ -95,14 +97,18 @@ export function isTripEnded(
 	if (live) {
 		let maxSeq = -1;
 		for (const stu of live.stopTimeUpdates) {
-			if (stu.arrivalDelaySec !== null && stu.sequence > maxSeq) {
+			const delay = usableDelaySeconds(stu.arrivalDelaySec);
+			if (delay !== null && stu.sequence > maxSeq) {
 				maxSeq = stu.sequence;
-				endDelay = stu.arrivalDelaySec;
+				endDelay = delay;
 			}
 		}
 	}
 
-	return nowSec > lastStopSec + endDelay + ENDED_TRIP_BUFFER_SEC;
+	return (
+		tripClockSeconds(nowSec, lastStopSec) >
+		lastStopSec + endDelay + ENDED_TRIP_BUFFER_SEC
+	);
 }
 
 // Pure per-row decision used by getBusStopArrivals. Extracted so the filter
@@ -116,6 +122,7 @@ export function decideStopArrival(
 	tripStopCoords: TripStopPoint[],
 	nowSec: number,
 ): StopArrivalDecision {
+	nowSec = tripClockSeconds(nowSec, row.arrival_sec);
 	// A diversion can skip this stop even while GPS shows the bus upstream.
 	// Only this exact stop occurrence is affected; do not propagate SKIPPED.
 	if (
@@ -177,6 +184,7 @@ export function decideScheduleVehicleArrival(
 	tripStopCoords: TripStopPoint[],
 	nowSec: number,
 ): StopArrivalDecision {
+	nowSec = tripClockSeconds(nowSec, row.arrival_sec);
 	const closestStop = findClosestTripStop(vehicle, tripStopCoords);
 	const vehicleSeq = closestStop?.sequence ?? null;
 	const vehicleScheduledArrivalSec = closestStop?.arrivalSec ?? null;

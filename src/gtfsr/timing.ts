@@ -55,6 +55,16 @@ export function findClosestTripStop(
 	return closest;
 }
 
+// A half-day offset makes the intended service day ambiguous. Apply this
+// sanity check to delay observations only; scheduled waits may span hours.
+export function usableDelaySeconds(value: unknown): number | null {
+	return typeof value === "number" &&
+		Number.isInteger(value) &&
+		Math.abs(value) < 12 * 3600
+		? value
+		: null;
+}
+
 export function getPropagatedDelay(
 	stopTimeUpdates: LiveTripData["stopTimeUpdates"],
 	sequence: number,
@@ -66,10 +76,11 @@ export function getPropagatedDelay(
 		? stopTimeUpdates
 		: sortedStopTimeUpdates(stopTimeUpdates);
 	for (const stu of updates) {
-		if (stu.arrivalDelaySec === null) continue;
-		if (stu.sequence <= sequence) propagated = stu.arrivalDelaySec;
+		const delay = usableDelaySeconds(stu.arrivalDelaySec);
+		if (delay === null) continue;
+		if (stu.sequence <= sequence) propagated = delay;
 		else if (fallbackMode === "forward-if-no-prior" && propagated === null) {
-			propagated = stu.arrivalDelaySec;
+			propagated = delay;
 			break;
 		} else break;
 	}
@@ -103,7 +114,7 @@ export function computeArrivalTiming({
 		: null;
 	const inferredDelay =
 		gpsInferredDelay && sequence >= gpsInferredDelay.fromSequence
-			? gpsInferredDelay.delaySec
+			? usableDelaySeconds(gpsInferredDelay.delaySec)
 			: null;
 	const delaySec = ntaDelay ?? inferredDelay;
 	const source: ArrivalTimingSource =
@@ -116,4 +127,11 @@ export function computeArrivalTiming({
 	const etaSec =
 		nowSec === null ? null : (expectedArrivalSec ?? arrivalSec) - nowSec;
 	return { delaySec, expectedArrivalSec, etaSec, source };
+}
+
+// Live trips span hours, while GTFS counts from the start of the service day
+// (e.g. 25:00). Align the clock to the occurrence nearest the active stop.
+export function tripClockSeconds(nowSec: number, scheduledSec: number): number {
+	const day = 86400;
+	return scheduledSec - nowSec > day / 2 ? nowSec + day : nowSec;
 }

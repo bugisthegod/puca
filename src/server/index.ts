@@ -20,12 +20,7 @@ import {
 	startBackgroundPolling,
 } from "../gtfsr.ts";
 import { errToMeta, log } from "../logger.ts";
-import {
-	getLuasStop,
-	getLuasStopArrivalsOfficialFirst,
-	getLuasStops,
-	searchLuasStops,
-} from "../luas.ts";
+import { getLuasStops, searchLuasStops } from "../luas.ts";
 import {
 	REALTIME_MATCHED_VEHICLE_COUNT_HEADER,
 	REALTIME_RAW_VEHICLE_COUNT_HEADER,
@@ -47,6 +42,7 @@ import {
 	todayFormatted,
 	withServerTiming,
 } from "./helpers.ts";
+import { luasArrivalsResponse } from "./luasArrivals";
 import { hasOriginAccess, rateLimit } from "./rateLimit.ts";
 
 // Service worker cache version: bumped automatically per Fly deploy so PWA
@@ -713,31 +709,9 @@ Bun.serve({
 				return Response.json([], { status: 502 });
 			}
 		}),
-		"/api/luas/stop/:stopId/arrivals": rateLimit(async (req) => {
-			try {
-				const stopId = routeParam(req, "stopId");
-				if (!getLuasStop(stopId)) {
-					return Response.json({ error: "unknown stopId" }, { status: 404 });
-				}
-				if (!isInServiceHours("luas")) {
-					return Response.json([], {
-						headers: {
-							"Cache-Control":
-								"public, max-age=0, s-maxage=10, stale-while-revalidate=10",
-						},
-					});
-				}
-				return Response.json(await getLuasStopArrivalsOfficialFirst(stopId), {
-					headers: {
-						"Cache-Control":
-							"public, max-age=0, s-maxage=10, stale-while-revalidate=10",
-					},
-				});
-			} catch (err) {
-				log.error("http.luas_arrivals.failed", errToMeta(err));
-				return Response.json([], { status: 502 });
-			}
-		}),
+		"/api/luas/stop/:stopId/arrivals": rateLimit((req) =>
+			luasArrivalsResponse(routeParam(req, "stopId")),
+		),
 		"/api/train/shapes": rateLimit(() => {
 			// Bulk endpoint: returns ALL train route shapes keyed by "origin|destination".
 			// Frontend fetches this once on app start; subsequent shape lookups are

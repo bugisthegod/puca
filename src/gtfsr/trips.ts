@@ -13,6 +13,8 @@ import {
 	type GpsInferredDelay,
 	type LiveTripData,
 	type TripStopPoint,
+	tripClockSeconds,
+	usableDelaySeconds,
 } from "./timing";
 import type { RawTripUpdateMap } from "./tripUpdates";
 import type { GtfsVehiclePosition } from "./vehicles";
@@ -65,7 +67,7 @@ export function mergeTripStops(
 			const live = liveBySeq.get(row.sequence);
 			const stopName = stops[row.stopId]?.name ?? live?.stopId ?? row.stopId;
 			const hasExplicitDelay =
-				live?.arrivalDelaySec !== undefined && live.arrivalDelaySec !== null;
+				usableDelaySeconds(live?.arrivalDelaySec) !== null;
 			const timing = computeArrivalTiming({
 				arrivalSec: row.arrivalSec,
 				sequence: row.sequence,
@@ -85,7 +87,7 @@ export function mergeTripStops(
 				scheduledArrivalSec: row.arrivalSec,
 				expectedArrivalSec: timing.expectedArrivalSec,
 				arrivalDelaySec: timing.delaySec,
-				departureDelaySec: live?.departureDelaySec ?? null,
+				departureDelaySec: usableDelaySeconds(live?.departureDelaySec),
 				scheduleRelationship: live?.scheduleRelationship ?? "SCHEDULED",
 				isCurrent,
 			};
@@ -112,8 +114,8 @@ export function mergeTripStops(
 			lng: stops[u.stopId]?.lng ?? 0,
 			scheduledArrivalSec: null,
 			expectedArrivalSec: null,
-			arrivalDelaySec: u.arrivalDelaySec,
-			departureDelaySec: u.departureDelaySec,
+			arrivalDelaySec: usableDelaySeconds(u.arrivalDelaySec),
+			departureDelaySec: usableDelaySeconds(u.departureDelaySec),
 			scheduleRelationship: u.scheduleRelationship,
 			isCurrent: i === 0,
 		}),
@@ -152,7 +154,10 @@ function inferDelayFromVehiclePosition(
 	if (!best || best.arrivalSec === undefined) return null;
 	return {
 		fromSequence: best.sequence,
-		delaySec: Math.max(0, nowSec - best.arrivalSec),
+		delaySec: Math.max(
+			0,
+			tripClockSeconds(nowSec, best.arrivalSec) - best.arrivalSec,
+		),
 	};
 }
 

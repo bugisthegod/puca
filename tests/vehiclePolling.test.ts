@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
 	busVehicleSignature,
+	singleFlightPoll,
 	snapshotSignature,
 	trainSignature,
 	vehiclePollingResetKey,
@@ -85,4 +86,40 @@ describe("vehiclePollingResetKey", () => {
 			vehiclePollingResetKey("bus", "dublinbus", null, null),
 		);
 	});
+});
+
+test("a pending poll skips overlapping ticks and releases the next tick after failure", async () => {
+	const pending = Promise.withResolvers<void>();
+	let calls = 0;
+	const tick = singleFlightPoll(async () => {
+		if (++calls === 1) await pending.promise;
+	});
+	const first = tick();
+	await tick();
+	expect(calls).toBe(1);
+	pending.reject(new Error("timeout"));
+	await expect(first).rejects.toThrow("timeout");
+	await tick();
+	expect(calls).toBe(2);
+});
+
+test("a timeout interrupts a pending response body and the next poll gets a fresh signal", async () => {
+	const signals: AbortSignal[] = [];
+	const tick = singleFlightPoll(async (signal) => {
+		signals.push(signal);
+		if (signals.length > 1) return;
+		const response = new Response(
+			new ReadableStream({
+				start(stream) {
+					signal.addEventListener("abort", () =>
+						stream.error(new Error("aborted")),
+					);
+				},
+			}),
+		);
+		await response.json();
+	}, 5);
+	await expect(tick()).rejects.toThrow("aborted");
+	await tick();
+	expect(signals.map((signal) => signal.aborted)).toEqual([true, false]);
 });
