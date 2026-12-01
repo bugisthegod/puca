@@ -70,7 +70,11 @@ function isTileRequest(url) {
 	const isRailway =
 		url.hostname === "tiles.openrailwaymap.org" ||
 		url.hostname.endsWith(".tiles.openrailwaymap.org");
-	if (url.search) return false;
+	if (
+		url.search &&
+		!(isCarto && url.searchParams.size === 1 && url.searchParams.get("key"))
+	)
+		return false;
 
 	const cartoMatch = url.pathname.match(
 		/^\/rastertiles\/(?:voyager|dark_all)\/(\d{1,2})\/\d+\/\d+(?:@2x)?\.png$/,
