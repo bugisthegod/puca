@@ -11,10 +11,6 @@
     "routeId": "BRAY-HOWTH-I",
     "directionId": 1
   },
-  "lansdowne road|bray (daly)": {
-    "routeId": "BRAY-HOWTH-I",
-    "directionId": 1
-  },
   "howth|bray (daly)": {
     "routeId": "BRAY-HOWTH-I",
     "directionId": 1
@@ -63,17 +59,13 @@
     "routeId": "BRAY-HOWTH-O",
     "directionId": 0
   },
-  "greystones|connolly": {
-    "routeId": "BRAY-HOWTH-O",
-    "directionId": 0
-  },
-  "lansdowne road|malahide": {
-    "routeId": "BRAY-HOWTH-O",
-    "directionId": 0
-  },
   "bray (daly)|connolly": {
     "routeId": "DUB-EUROPORT-I",
     "directionId": 1
+  },
+  "greystones|connolly": {
+    "routeId": "BRAY-HOWTH-O",
+    "directionId": 0
   },
   "belfast|connolly": {
     "routeId": "DUB-BFT-I",
@@ -310,10 +302,6 @@
   "connolly|mullingar": {
     "routeId": "DUB-MAYNOOTH-O",
     "directionId": 0
-  },
-  "connolly|lansdowne road": {
-    "routeId": "BRAY-HOWTH-I",
-    "directionId": 1
   },
   "portlaoise|dublin heuston": {
     "routeId": "DUB-PORTLAOIS-I",
