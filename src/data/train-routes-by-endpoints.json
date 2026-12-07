@@ -27,10 +27,6 @@
     "routeId": "BRAY-HOWTH-I",
     "directionId": 1
   },
-  "connolly|greystones": {
-    "routeId": "BRAY-HOWTH-I",
-    "directionId": 1
-  },
   "bray (daly)|malahide": {
     "routeId": "BRAY-HOWTH-O",
     "directionId": 0
@@ -38,6 +34,10 @@
   "greystones|howth": {
     "routeId": "BRAY-HOWTH-O",
     "directionId": 0
+  },
+  "connolly|greystones": {
+    "routeId": "BRAY-HOWTH-I",
+    "directionId": 1
   },
   "dublin pearse|malahide": {
     "routeId": "BRAY-HOWTH-O",
