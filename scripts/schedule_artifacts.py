@@ -16,6 +16,8 @@ GENERATORS = (
     "scripts/gen_bus_schedule_sqlite.py",
     "scripts/gen_buseireann_schedule.py",
     "scripts/gen_goahead_schedule.py",
+    "scripts/schedule_window.py",
+    "scripts/verify_schedule_feed.py",
 )
 DATA_PATHS = (
     ".github/data/feed_info.txt",

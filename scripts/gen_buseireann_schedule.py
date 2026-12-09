@@ -16,6 +16,8 @@ import os
 import sqlite3
 import sys
 
+from schedule_window import active_service_ids
+
 GTFS_DIR = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "gtfs"))
 TRIPS_FILE = f"{GTFS_DIR}/trips.txt"
 STOP_TIMES_FILE = f"{GTFS_DIR}/stop_times.txt"
@@ -41,11 +43,12 @@ def main():
                 be_route_ids.add(row["route_id"])
     print(f"  Bus Éireann route_ids: {len(be_route_ids):,}")
 
+    services = active_service_ids(GTFS_DIR)
     print("Reading trips.txt …")
     be_trips: set[str] = set()
     with open(TRIPS_FILE, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
-            if row["route_id"] in be_route_ids:
+            if row["route_id"] in be_route_ids and row["service_id"] in services:
                 be_trips.add(row["trip_id"])
     print(f"  Bus Éireann trip_ids: {len(be_trips):,}")
 

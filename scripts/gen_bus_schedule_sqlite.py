@@ -4,6 +4,8 @@ import os
 import sqlite3
 import sys
 
+from schedule_window import active_service_ids
+
 GTFS_DIR = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "gtfs"))
 ROUTES_FILE = f"{GTFS_DIR}/routes.txt"
 TRIPS_FILE = f"{GTFS_DIR}/trips.txt"
@@ -30,11 +32,12 @@ def main():
                 dublin_bus_route_ids.add(row["route_id"])
     print(f"  Dublin Bus routes: {len(dublin_bus_route_ids):,}")
 
+    services = active_service_ids(GTFS_DIR)
     print("Reading trips.txt …")
     dublin_bus_trips: dict[str, str] = {}  # trip_id -> shape_id
     with open(TRIPS_FILE, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
-            if row["route_id"] in dublin_bus_route_ids:
+            if row["route_id"] in dublin_bus_route_ids and row["service_id"] in services:
                 dublin_bus_trips[row["trip_id"]] = row["shape_id"]
     print(f"  Dublin Bus trip_ids: {len(dublin_bus_trips):,}")
 

@@ -107,6 +107,8 @@ async function artifactFixture() {
 		"gen_bus_schedule_sqlite.py",
 		"gen_buseireann_schedule.py",
 		"gen_goahead_schedule.py",
+		"schedule_window.py",
+		"verify_schedule_feed.py",
 	])
 		await Bun.write(join(root, "scripts", name), "# generator v1\n");
 	for (const name of [
@@ -161,13 +163,13 @@ test("schedule bundle rejects changed app inputs and changes artifact identity",
 	);
 });
 
-test("schedule generator changes invalidate previously checked DBs", async () => {
+test("schedule window changes invalidate previously checked DBs", async () => {
 	const root = await artifactFixture();
 	const packed = artifactCommand(root, "pack");
 	expect(packed.exitCode, packed.stderr.toString()).toBe(0);
 	await Bun.write(
-		join(root, "scripts/gen_bus_schedule_sqlite.py"),
-		"# new schema\n",
+		join(root, "scripts/schedule_window.py"),
+		"SCHEDULE_DAYS = 30\n",
 	);
 	expect(artifactCommand(root, "restore").exitCode).not.toBe(0);
 });

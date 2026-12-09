@@ -113,6 +113,13 @@ to verify the complete hosted flow.
 tracked `.github/data/feed_info.txt` is the processed-feed marker. Preparation
 reads metadata from the full downloaded zip, not the lightweight feed endpoint.
 
+The three bus SQLite databases retain trips that operate during the 30 calendar
+days starting on the feed's start date. The generators apply weekly service and
+date exceptions and keep every stop for each retained trip. Rebuilding an
+archived feed uses the same dates.
+When changing the window or generator code, prepare a new matching artifact
+before deploying. The previous artifact fingerprint will no longer match.
+
 ## Post-release Verification
 
 Confirm the deployment workflow succeeds. During bus service hours, inspect
