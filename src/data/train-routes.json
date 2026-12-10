@@ -2,7 +2,7 @@
   {
     "id": "BRAY-HOWTH-I",
     "shortName": "DART",
-    "longName": "Bray - Howth - Inbound - Inbound"
+    "longName": "Bray - Howth - Inbound"
   },
   {
     "id": "BRAY-HOWTH-O",
@@ -27,7 +27,7 @@
   {
     "id": "DUB-CORK-O",
     "shortName": "InterCity",
-    "longName": "Dublin - Cork - Outbound - Outbound"
+    "longName": "Dublin - Cork - Outbound"
   },
   {
     "id": "DUB-DRO/DUN-I",
@@ -37,12 +37,12 @@
   {
     "id": "DUB-DRO/DUN-O",
     "shortName": "rail",
-    "longName": "Dublin - Drogheda/Dundalk - Outbound - Outbound"
+    "longName": "Dublin - Drogheda/Dundalk - Outbound"
   },
   {
     "id": "DUB-EUROPORT-I",
     "shortName": "rail",
-    "longName": "Dublin - Europort - Inbound - Inbound"
+    "longName": "Dublin - Europort - Inbound"
   },
   {
     "id": "DUB-EUROPORT-O",
@@ -57,12 +57,12 @@
   {
     "id": "DUB-GALWAY-O",
     "shortName": "rail",
-    "longName": "Dublin - Galway - Outbound - Outbound"
+    "longName": "Dublin - Galway - Outbound"
   },
   {
     "id": "DUB-LIMERICK-I",
     "shortName": "rail",
-    "longName": "Dublin - Limerick - Inbound - Inbound"
+    "longName": "Dublin - Limerick - Inbound"
   },
   {
     "id": "DUB-LIMERICK-O",
@@ -77,12 +77,12 @@
   {
     "id": "DUB-MAYNOOTH-O",
     "shortName": "rail",
-    "longName": "Dublin - Maynooth - Outbound - Outbound"
+    "longName": "Dublin - Maynooth - Outbound"
   },
   {
     "id": "DUB-NEN-LIM-I",
     "shortName": "rail",
-    "longName": "Dublin - Limerick via Nenagh - Inbound - Inbound"
+    "longName": "Dublin - Limerick via Nenagh - Inbound"
   },
   {
     "id": "DUB-NEN-LIM-O",
@@ -97,7 +97,7 @@
   {
     "id": "DUB-PORTLAOIS-O",
     "shortName": "Commuter",
-    "longName": "Dublin - Portlaoise - Outbound - Outbound"
+    "longName": "Dublin - Portlaoise - Outbound"
   },
   {
     "id": "DUB-SLIGO-I",
@@ -107,7 +107,7 @@
   {
     "id": "DUB-SLIGO-O",
     "shortName": "rail",
-    "longName": "Dublin - Sligo - Outbound - Outbound"
+    "longName": "Dublin - Sligo - Outbound"
   },
   {
     "id": "DUB-TRALEE-I",
@@ -117,12 +117,12 @@
   {
     "id": "DUB-TRALEE-O",
     "shortName": "rail",
-    "longName": "Dublin - Tralee - Outbound - Outbound"
+    "longName": "Dublin - Tralee - Outbound"
   },
   {
     "id": "DUB-WATERFORD-I",
     "shortName": "rail",
-    "longName": "Dublin - Waterford - Inbound - Inbound"
+    "longName": "Dublin - Waterford - Inbound"
   },
   {
     "id": "DUB-WATERFORD-O",
@@ -132,7 +132,7 @@
   {
     "id": "DUB-WESTPORT-I",
     "shortName": "rail",
-    "longName": "Dublin - Westport - Inbound - Inbound"
+    "longName": "Dublin - Westport - Inbound"
   },
   {
     "id": "DUB-WESTPORT-O",
@@ -142,7 +142,7 @@
   {
     "id": "GALWAY-LIM-I",
     "shortName": "rail",
-    "longName": "Limerick - Galway - Inbound - Inbound"
+    "longName": "Limerick - Galway - Inbound"
   },
   {
     "id": "GALWAY-LIM-O",
@@ -152,7 +152,7 @@
   {
     "id": "LIM-BALLYBROP-I",
     "shortName": "rail",
-    "longName": "Limerick - Ballybrophy - Inbound - Inbound"
+    "longName": "Limerick - Ballybrophy - Inbound"
   },
   {
     "id": "LIM-BALLYBROP-O",
@@ -167,7 +167,7 @@
   {
     "id": "LIMERICK-WAT-O",
     "shortName": "rail",
-    "longName": "Waterford - Limerick - Outbound - Outbound"
+    "longName": "Waterford - Limerick - Outbound"
   },
   {
     "id": "MAL-COBH-I",
@@ -177,6 +177,6 @@
   {
     "id": "MAL-COBH-O",
     "shortName": "rail",
-    "longName": "Mallow - Cobh - Outbound - Outbound"
+    "longName": "Mallow - Cobh - Outbound"
   }
 ]
