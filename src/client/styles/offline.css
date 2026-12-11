@@ -101,6 +101,17 @@
 		transform 0.1s;
 }
 
+.fab__badge {
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #f05454;
+	box-shadow: 0 0 0 2px rgba(22, 22, 28, 0.9);
+}
+
 .fab:hover {
 	background: rgba(40, 40, 48, 0.9);
 }
@@ -114,12 +125,13 @@
 	opacity: 0.55;
 }
 
-/* Mobile: these three stack directly above the bottom info-panel, and the
+/* On mobile these controls stack above the bottom info-panel, and the
    outer shadow smears onto the panel's translucent edge. */
 @media (max-width: 600px) {
 	.locate-btn,
 	.fav-fab,
-	.about-fab {
+	.about-fab,
+	.alerts-fab {
 		box-shadow: none;
 	}
 }
