@@ -45,6 +45,7 @@ import PucaMark from "./components/PucaMark";
 import RealtimeBanner from "./components/RealtimeBanner";
 import ReleaseNotice from "./components/ReleaseNotice";
 import SearchPanel from "./components/SearchPanel";
+import ServiceAlerts from "./components/ServiceAlerts";
 import {
 	type BusFavorite,
 	type BusStopFavorite,
@@ -237,6 +238,7 @@ function App() {
 	} | null>(null);
 	const [busShape, setBusShape] = useState<BusShape>(null);
 	const [searchCodes, setSearchCodes] = useState<string[] | null>(null);
+	const [alertStationCodes, setAlertStationCodes] = useState<string[]>([]);
 	const mapRef = useRef<HTMLDivElement>(null);
 	const visibleBusesCacheRef = useRef<VisibleBusCache>({
 		signature: "",
@@ -694,9 +696,10 @@ function App() {
 	const handleCloseFavorites = useCallback(() => setShowFavs(false), []);
 
 	const handleTrainSearch = useCallback(
-		(codes: string[]) => {
+		(codes: string[], stationCodes: string[]) => {
 			trackEvent("event/search/train");
 			setSearchCodes(codes.length > 0 ? codes : []);
+			setAlertStationCodes(stationCodes);
 			setTrainFocusSummary(null);
 			clearTrainFocus();
 		},
@@ -705,6 +708,7 @@ function App() {
 
 	const handleClearTrainSearch = useCallback(() => {
 		setSearchCodes(null);
+		setAlertStationCodes([]);
 		setTrainFocusSummary(null);
 		clearTrainFocus();
 	}, [clearTrainFocus]);
@@ -717,12 +721,6 @@ function App() {
 		},
 		[focusTrain],
 	);
-
-	const handleShowAllTrains = useCallback(() => {
-		setSearchCodes(null);
-		setTrainFocusSummary(null);
-		clearTrainFocus();
-	}, [clearTrainFocus]);
 
 	const handlePickStopFavorite = useCallback(
 		(s: BusStopFavorite) => {
@@ -853,6 +851,7 @@ function App() {
 		(m: Mode) => {
 			setMode(m);
 			setSearchCodes(null);
+			setAlertStationCodes([]);
 			clearTrainFocus();
 			dispatchBusNavigation({ type: "clear-all" });
 			resetBusFocusState();
@@ -993,8 +992,26 @@ function App() {
 				title={t("fab.about.aria")}
 			>
 				<PucaMark size={28} />
-				{!seenAbout && <span className="about-fab__badge" aria-hidden="true" />}
+				{!seenAbout && <span className="fab__badge" aria-hidden="true" />}
 			</button>
+			<ServiceAlerts
+				selection={{
+					mode,
+					operator:
+						mode === "bus"
+							? (focusContext?.operator ?? busStopOperator ?? busOperator)
+							: undefined,
+					routeShortName: focusContext?.routeShortName ?? busRoute,
+					stopId:
+						mode === "luas"
+							? luasStopId
+							: (focusContext?.targetStopId ?? busStopId),
+					stationCodes: alertStationCodes,
+					luasLine: luasStops.find(({ id }) => id === luasStopId)?.line,
+					tripId: focusContext?.tripId,
+					directionId: focusContext?.direction ?? busDirection,
+				}}
+			/>
 			{showAbout && (
 				<AboutModal
 					onClose={() => setShowAbout(false)}
@@ -1107,7 +1124,7 @@ function App() {
 				<button
 					type="button"
 					className="back-to-all-btn"
-					onClick={handleShowAllTrains}
+					onClick={handleClearTrainSearch}
 				>
 					&larr; {t("train.back.all")}
 				</button>

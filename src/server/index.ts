@@ -1,6 +1,10 @@
 import index from "../../index.html";
 import { getCurrentTrains, getStationData, getTrainMovements } from "../api.ts";
 import {
+	getServiceAlerts,
+	restoreServiceAlerts,
+} from "../gtfsr/serviceAlerts.ts";
+import {
 	getAllBusStops,
 	getAllBusVehicles,
 	getAllOperatorsBusVehicles,
@@ -31,6 +35,7 @@ import {
 	REALTIME_RAW_VEHICLE_COUNT_HEADER,
 	REALTIME_STATUS_HEADER,
 } from "../realtime.ts";
+import { ALERTS_UPDATED_AT_HEADER } from "../serviceAlerts.ts";
 import { OPERATORS } from "../types.ts";
 import { isInServiceHours } from "../utils.ts";
 import {
@@ -86,6 +91,7 @@ function routeParam(req: Request, name: string): string {
 	);
 }
 
+await restoreServiceAlerts();
 startBackgroundPolling();
 startEventLoopLagMonitor();
 
@@ -356,6 +362,23 @@ Bun.serve({
 				});
 				return Response.json([], { status: 502 });
 			}
+		}),
+		"/api/gtfsr/alerts": rateLimit(() => {
+			const snapshot = getServiceAlerts();
+			if (snapshot === null) {
+				return Response.json(
+					{ error: "Service alerts unavailable" },
+					{ status: 503, headers: { "Cache-Control": "no-store" } },
+				);
+			}
+			return Response.json(snapshot.alerts, {
+				headers: {
+					"Cache-Control": "public, max-age=30",
+					[ALERTS_UPDATED_AT_HEADER]: new Date(
+						snapshot.fetchedAt,
+					).toISOString(),
+				},
+			});
 		}),
 		"/api/gtfsr/vehicles": rateLimit(async (_req) => {
 			try {
