@@ -1,8 +1,4 @@
 {
-  "connolly|greystones": {
-    "routeId": "BRAY-HOWTH-I",
-    "directionId": 1
-  },
   "malahide|bray (daly)": {
     "routeId": "BRAY-HOWTH-I",
     "directionId": 1
@@ -16,6 +12,10 @@
     "directionId": 1
   },
   "malahide|connolly": {
+    "routeId": "BRAY-HOWTH-I",
+    "directionId": 1
+  },
+  "connolly|greystones": {
     "routeId": "BRAY-HOWTH-I",
     "directionId": 1
   },
@@ -71,13 +71,13 @@
     "routeId": "DUB-BFT-I",
     "directionId": 1
   },
-  "connolly|bray (daly)": {
-    "routeId": "BRAY-HOWTH-I",
-    "directionId": 1
-  },
   "connolly|belfast": {
     "routeId": "DUB-BFT-O",
     "directionId": 0
+  },
+  "connolly|bray (daly)": {
+    "routeId": "BRAY-HOWTH-I",
+    "directionId": 1
   },
   "cork (kent)|dublin heuston": {
     "routeId": "DUB-CORK-I",
@@ -239,11 +239,11 @@
     "routeId": "DUB-MAYNOOTH-I",
     "directionId": 1
   },
-  "m3 parkway|clonsilla": {
+  "longford|connolly": {
     "routeId": "DUB-MAYNOOTH-I",
     "directionId": 1
   },
-  "longford|connolly": {
+  "m3 parkway|clonsilla": {
     "routeId": "DUB-MAYNOOTH-I",
     "directionId": 1
   },
