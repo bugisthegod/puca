@@ -325,6 +325,8 @@
 	display: block;
 	width: 42px;
 	height: 42px;
+	/* The Christmas artwork is 3:2; keep its shape inside the square slot. */
+	object-fit: contain;
 }
 
 .off-hours-panel__copy {

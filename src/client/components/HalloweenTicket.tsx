@@ -19,6 +19,12 @@ export default function HalloweenTicket({
 	const src = christmas
 		? `${CHRISTMAS_ASSETS}/ticket-${locale}.webp`
 		: `/events/halloween-2026/halloween-notice-${locale}.webp`;
+	// Only the live notice starts the event; the keepsake ticket just cuts.
+	const ctaLabel = !christmas
+		? "halloween.archive.cutTicket"
+		: onFinish
+			? "christmas.cta"
+			: "christmas.cutTicket";
 
 	useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -78,9 +84,7 @@ export default function HalloweenTicket({
 				<button
 					type="button"
 					className="halloween-ticket__cta"
-					aria-label={t(
-						christmas ? "christmas.cta" : "halloween.archive.cutTicket",
-					)}
+					aria-label={t(ctaLabel)}
 					disabled={cutting}
 					onClick={startCut}
 				/>

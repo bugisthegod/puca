@@ -89,7 +89,7 @@ export default function HalloweenArchive({
 	return (
 		<section
 			className="halloween-archive"
-			aria-label={t("halloween.archive.label")}
+			aria-label={t(christmas ? "christmas.title" : "halloween.archive.label")}
 		>
 			<button
 				type="button"

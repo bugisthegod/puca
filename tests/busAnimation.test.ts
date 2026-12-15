@@ -38,6 +38,7 @@ describe("busAnimationDurationMs", () => {
 		const markerLatLng = marker.getLatLng();
 		const entry: BusMarkerEntry = {
 			marker,
+			iconKey: "live",
 			bus: {
 				tripId: "trip-1",
 				operator: "dublinbus",
@@ -93,6 +94,7 @@ describe("busAnimationDurationMs", () => {
 		const { marker, calls } = markerWithRecorder();
 		const entry: BusMarkerEntry = {
 			marker,
+			iconKey: "live",
 			bus: {
 				tripId: "trip-1",
 				operator: "dublinbus",
@@ -136,6 +138,7 @@ describe("busAnimationDurationMs", () => {
 		const { marker, calls } = markerWithRecorder();
 		const entry: BusMarkerEntry = {
 			marker,
+			iconKey: "live",
 			bus: {
 				tripId: "trip-1",
 				operator: "dublinbus",

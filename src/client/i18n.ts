@@ -83,6 +83,7 @@ const EN = {
 	"christmas.ticketAlt":
 		"Púca and a reindeer fly over a snowy Dublin street. Help Púca deliver the presents!",
 	"christmas.cta": "Let’s deliver gifts",
+	"christmas.cutTicket": "Cut the ticket",
 	"christmas.sound": "Play this character’s sound",
 	"christmas.live": "Now on",
 	"christmas.gift-bus": "Gift bus",
@@ -395,6 +396,7 @@ const ZH: Record<Key, string> = {
 	"christmas.ticketAlt":
 		"Púca 和驯鹿飞过飘雪的都柏林街道。快来帮 Púca 送礼物吧！",
 	"christmas.cta": "出发送礼物",
+	"christmas.cutTicket": "剪开车票",
 	"christmas.sound": "播放这个角色的声音",
 	"christmas.live": "进行中",
 	"christmas.gift-bus": "礼物巴士",
