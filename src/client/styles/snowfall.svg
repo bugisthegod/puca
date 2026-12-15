@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="316" height="160" viewBox="0 0 316 160">
+  <g fill="white" stroke="#659db3" stroke-opacity=".68">
+    <circle cx="21" cy="27" r="3"/>
+    <circle cx="122" cy="64" r="3.5"/>
+    <circle cx="174" cy="12" r="2"/>
+    <circle cx="288" cy="48" r="3.2"/>
+    <circle cx="56" cy="135" r="2.5"/>
+    <circle cx="193" cy="109" r="3"/>
+    <circle cx="267" cy="145" r="2"/>
+    <circle cx="18" cy="93" r="2"/>
+    <circle cx="212" cy="38" r="2.4"/>
+  </g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+      <path id="arm" d="M0 0V-11M-3.5-9 0-5.8 3.5-9"/>
+      <g id="flake">
+        <use href="#arm"/>
+        <use href="#arm" transform="rotate(60)"/>
+        <use href="#arm" transform="rotate(120)"/>
+        <use href="#arm" transform="rotate(180)"/>
+        <use href="#arm" transform="rotate(240)"/>
+        <use href="#arm" transform="rotate(300)"/>
+      </g>
+      <g id="crystal">
+        <use href="#flake" stroke="#548ba6" stroke-opacity=".85" stroke-width="3.8"/>
+        <use href="#flake" stroke="white" stroke-width="2"/>
+      </g>
+    </defs>
+    <use href="#crystal" transform="translate(74 46) rotate(12)"/>
+    <use href="#crystal" transform="translate(128 130) scale(.6) rotate(25)"/>
+    <use href="#crystal" transform="translate(235 87) scale(.8) rotate(-20)"/>
+  </g>
+</svg>

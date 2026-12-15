@@ -1,0 +1,273 @@
+.christmas-bus-icon {
+	width: 36px;
+	height: 36px;
+}
+.christmas-train-icon {
+	position: relative;
+	width: 34px;
+	height: 34px;
+}
+.christmas-train-icon::after {
+	content: "";
+	position: absolute;
+	left: 2px;
+	bottom: 3px;
+	width: 7px;
+	height: 7px;
+	border: 1px solid #fff;
+	border-radius: 50%;
+	background: currentColor;
+}
+.popup-summary:has(> .christmas-sound) {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 8px;
+	overflow-wrap: anywhere;
+}
+.popup-summary:first-child .christmas-sound {
+	margin-right: 16px;
+}
+.christmas-sound {
+	display: grid;
+	place-items: center;
+	padding: 0;
+	border: 1px solid #a68b60;
+	border-radius: 10px;
+	background: #fff5e3;
+	cursor: pointer;
+}
+.christmas-sound:hover,
+.christmas-sound:focus-visible {
+	outline: 2px solid #34604c;
+	outline-offset: 2px;
+}
+.christmas-notice {
+	max-width: none;
+	max-height: none;
+	border: 0;
+	padding: 0;
+	overflow: visible;
+	background: transparent;
+}
+.christmas-notice::backdrop {
+	background: rgb(0 0 0 / 48%);
+}
+.christmas-notice .christmas-ticket {
+	height: min(810px, calc(100dvh - 24px));
+}
+.christmas-notice .halloween-ticket {
+	height: min(100%, calc((100vw - 24px) * 1.882));
+}
+.christmas-ticket .halloween-ticket {
+	aspect-ratio: 914 / 1720;
+	--ticket-perforation: 79.75%;
+}
+/* Both localized illustrations share the same printed outline. */
+.christmas-ticket .halloween-ticket__top,
+.christmas-ticket .halloween-ticket__stub img {
+	clip-path: polygon(
+		9.41% 0.93%,
+		90.15% 0.93%,
+		91.25% 1.16%,
+		91.68% 1.63%,
+		92.78% 1.4%,
+		94.09% 1.4%,
+		95.4% 1.63%,
+		96.5% 2.21%,
+		97.16% 2.91%,
+		97.37% 3.49%,
+		96.94% 4.3%,
+		97.16% 5%,
+		97.16% 77.09%,
+		96.94% 77.44%,
+		95.4% 78.02%,
+		94.53% 78.6%,
+		93.87% 79.3%,
+		93.87% 79.88%,
+		94.53% 80.58%,
+		95.4% 81.05%,
+		96.94% 81.4%,
+		97.16% 81.86%,
+		97.16% 95.93%,
+		96.72% 96.28%,
+		94.97% 96.74%,
+		93.87% 97.33%,
+		93% 98.14%,
+		92.56% 98.72%,
+		91.68% 98.84%,
+		8.32% 98.84%,
+		7.22% 98.6%,
+		6.78% 97.91%,
+		6.13% 97.21%,
+		5.03% 96.63%,
+		3.28% 96.28%,
+		2.74% 96.05%,
+		2.74% 81.86%,
+		2.84% 81.51%,
+		4.38% 81.05%,
+		5.25% 80.58%,
+		5.91% 79.88%,
+		5.91% 79.3%,
+		5.25% 78.6%,
+		4.38% 78.02%,
+		2.84% 77.56%,
+		2.74% 77.21%,
+		2.74% 5.12%,
+		2.84% 4.65%,
+		3.72% 4.3%,
+		5.25% 3.84%,
+		6.35% 3.26%,
+		7.22% 2.56%,
+		7.88% 1.74%,
+		8.32% 1.28%
+	);
+}
+.christmas-ticket .halloween-ticket__top {
+	mask-image: linear-gradient(#000 var(--ticket-perforation), transparent 0);
+}
+.christmas-ticket .halloween-ticket__stub {
+	transform-origin: 50% var(--ticket-perforation);
+}
+.christmas-ticket .halloween-ticket__stub img {
+	mask-image: linear-gradient(transparent var(--ticket-perforation), #000 0);
+}
+.christmas-ticket .halloween-ticket__cta {
+	top: 86.5%;
+	height: 6%;
+}
+#map.christmas-map {
+	--map-bg: #fff6e3;
+}
+.christmas-snow {
+	position: fixed;
+	z-index: 450;
+	inset: 0 0 auto;
+	height: min(56vh, 520px);
+	overflow: hidden;
+	pointer-events: none;
+	mask-image: linear-gradient(#000 28%, rgb(0 0 0 / 65%) 60%, transparent);
+}
+.christmas-snow::before,
+.christmas-snow::after {
+	content: "";
+	position: absolute;
+	inset: -160px -32px 0;
+	background: url("./snowfall.svg") repeat;
+}
+.christmas-snow::after {
+	background-position: 110px 55px;
+	background-size: 237px 120px;
+	opacity: 0.68;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.christmas-snow::before {
+		animation: christmas-flurry 5s linear infinite;
+	}
+	.christmas-snow::after {
+		animation: christmas-flurry 7s linear -3s infinite;
+		--snow-fall: 120px;
+		--snow-drift: -12px;
+	}
+}
+@keyframes christmas-flurry {
+	0% {
+		transform: translate(0, 0);
+	}
+	50% {
+		transform: translate(
+			var(--snow-drift, 22px),
+			calc(var(--snow-fall, 160px) / 2)
+		);
+	}
+	100% {
+		transform: translate(0, var(--snow-fall, 160px));
+	}
+}
+.christmas-map .tile-base {
+	filter: hue-rotate(-18deg) saturate(1.45) sepia(0.09);
+}
+.christmas-map .leaflet-control-attribution,
+.christmas-map .leaflet-control-attribution a {
+	color: #19553e;
+	background: #fff9ecdf;
+}
+#root:has(> .christmas-map) {
+	--glass-bg: #116344f7;
+	--glass-text: #fff0d6;
+	--glass-border: #f6c66bc4;
+	--christmas-red: #c42539;
+}
+.christmas-map ~ #info-panel:is(.mode-switch, .off-hours-panel),
+.christmas-map ~ .back-to-all-btn {
+	background: var(--glass-bg);
+	border: 1px solid var(--glass-border);
+	color: var(--glass-text);
+}
+.christmas-map ~ #info-panel :is(.mode-switch__option, .off-hours-panel__mode) {
+	color: var(--glass-text);
+}
+.christmas-map ~ #info-panel.mode-switch {
+	background: #fff8e6;
+	border-color: #cb963e;
+	box-shadow:
+		0 3px 10px #69320e30,
+		inset 0 0 0 2px #fffdf6;
+}
+.christmas-map ~ #info-panel .mode-switch__option {
+	color: #115c3e;
+}
+.christmas-map ~ #info-panel button[aria-pressed="true"],
+.christmas-map ~ #search-panel .search-btn:not(.clear-btn) {
+	background: var(--christmas-red);
+	color: var(--glass-text);
+	box-shadow:
+		inset 0 0 0 1px #ffcd8066,
+		0 2px 5px #06190c55;
+}
+.christmas-map ~ .fav-fab svg {
+	fill: #f6c66b;
+	color: #f6c66b;
+}
+.christmas-map ~ #search-panel .search-fab {
+	position: relative;
+	background: var(--christmas-red);
+	border: 1px solid #ffe1a0;
+}
+.christmas-map ~ #search-panel .search-fab::before,
+.christmas-map ~ .fav-fab::before {
+	content: "";
+	position: absolute;
+	top: -4px;
+	left: 2px;
+	width: 32px;
+	height: 8px;
+	border-radius: 50% 65% 35% 45% / 80% 90% 30% 45%;
+	background: #fff;
+	box-shadow:
+		inset 0 -2px #d5ecee,
+		0 0 0 1px #62989d55;
+	pointer-events: none;
+}
+.christmas-map ~ .fab:hover,
+.christmas-map ~ #search-panel .fab:hover,
+.christmas-map ~ .back-to-all-btn:hover {
+	background: #08734a;
+}
+.christmas-map ~ #search-panel .search-field input:focus {
+	border-color: #f6c66b;
+}
+.christmas-map ~ #search-panel input::placeholder {
+	color: #d1d9cb;
+}
+.christmas-map .bus-label {
+	outline: 1px solid rgb(255 227 174 / 65%);
+}
+.christmas-sleeping-puca {
+	display: block;
+	object-fit: contain;
+	margin: 0 auto 4px;
+}
+.christmas-ticket .halloween-ticket__scissors {
+	top: calc(var(--ticket-perforation) - 11px);
+}

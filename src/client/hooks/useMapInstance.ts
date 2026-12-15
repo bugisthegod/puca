@@ -25,7 +25,7 @@ import type { Mode } from "./useVehicleMap";
 
 // This browser key is public; restrict its allowed websites in CARTO.
 const CARTO_API_KEY = process.env.PUBLIC_CARTO_API_KEY ?? "";
-const TILE_VOYAGER =
+const BASE_TILE_URL =
 	"https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png" +
 	(CARTO_API_KEY ? `?key=${encodeURIComponent(CARTO_API_KEY)}` : "");
 
@@ -476,9 +476,9 @@ export function useMapInstance(
 			);
 		}
 
-		const baseLayer = L.tileLayer(TILE_VOYAGER, {
+		const baseLayer = L.tileLayer(BASE_TILE_URL, {
 			...BASE_TILE_OPTIONS,
-			className: "tile-voyager",
+			className: "tile-base",
 		});
 		baseLayer.addTo(map);
 		// Ensure base tile stays behind railway overlay

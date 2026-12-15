@@ -140,6 +140,27 @@ Bun.serve({
 			604800,
 		),
 		"/public/icon.svg": staticFile("./public/icon.svg", 604800),
+		...Object.fromEntries(
+			[
+				"ticket-en.webp",
+				"ticket-zh.webp",
+				"gift-bus.webp",
+				"reindeer.webp",
+				"sleigh.webp",
+				"gingerbread.webp",
+				"snowman.webp",
+				"train.webp",
+				"sleeping.webp",
+				"gift-bus.wav",
+				"reindeer.wav",
+				"sleigh.wav",
+				"gingerbread.wav",
+				"snowman.wav",
+			].map((asset) => {
+				const path = `/events/christmas-2026/${asset}`;
+				return [path, staticFile(`./public${path}`, 604800)];
+			}),
+		),
 		"/events/halloween-2026/halloween-notice-en.webp": staticFile(
 			"./public/events/halloween-2026/halloween-notice-en.webp",
 			604800,

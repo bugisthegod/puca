@@ -12,6 +12,7 @@ import {
 	parseRoute,
 	parseTrainProgress,
 } from "../../utils";
+import { bindChristmasSound } from "../christmas";
 import { attachPopupScrollbar } from "./popupScrollbar";
 import { projectOntoRoute } from "./routeProjection";
 import {
@@ -358,6 +359,7 @@ export function useTrainMarkers({
 				autoPan: false,
 			})
 			.openPopup();
+		bindChristmasSound(marker.getPopup()?.getElement());
 		leafletMap.current?.panTo(marker.getLatLng(), {
 			animate: true,
 			duration: 0.4,
@@ -370,6 +372,7 @@ export function useTrainMarkers({
 			const popup = marker.getPopup();
 			if (popup?.isOpen()) {
 				popup.setContent(buildTrainPopupWithMovements(train, movements));
+				bindChristmasSound(popup.getElement());
 				// Scroll to current stop after DOM updates
 				requestAnimationFrame(() => {
 					const wrap = popup
@@ -402,6 +405,7 @@ export function useTrainMarkers({
 			const popup = e.marker.getPopup();
 			if (popup?.isOpen()) {
 				popup.setContent(buildTrainPopupErrorHTML(e.train));
+				bindChristmasSound(popup.getElement());
 			}
 		}
 	}

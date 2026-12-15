@@ -77,6 +77,21 @@ const EN = {
 
 	// AboutModal — chrome
 	"about.dialog.aria": "About Púca",
+	"christmas.title": "Púca takes over Christmas",
+	"christmas.ticket": "The Christmas ticket",
+	"christmas.cards": "Christmas keepsakes",
+	"christmas.ticketAlt":
+		"Púca and a reindeer fly over a snowy Dublin street. Help Púca deliver the presents!",
+	"christmas.cta": "Let’s deliver gifts",
+	"christmas.sound": "Play this character’s sound",
+	"christmas.live": "Now on",
+	"christmas.gift-bus": "Gift bus",
+	"christmas.reindeer": "Reindeer",
+	"christmas.sleigh": "Púca’s sleigh",
+	"christmas.gingerbread": "Gingerbread runner",
+	"christmas.snowman": "Skating snowman",
+	"christmas.train": "Christmas train",
+	"christmas.sleeping": "Sleepy Christmas Púca",
 	"about.close": "Close",
 	"about.info.btn.aria": "About {label}",
 
@@ -374,6 +389,21 @@ const ZH: Record<Key, string> = {
 
 	// AboutModal — chrome
 	"about.dialog.aria": "关于 Púca",
+	"christmas.title": "Púca 接管圣诞节啦！",
+	"christmas.ticket": "圣诞纪念车票",
+	"christmas.cards": "圣诞纪念卡片",
+	"christmas.ticketAlt":
+		"Púca 和驯鹿飞过飘雪的都柏林街道。快来帮 Púca 送礼物吧！",
+	"christmas.cta": "出发送礼物",
+	"christmas.sound": "播放这个角色的声音",
+	"christmas.live": "进行中",
+	"christmas.gift-bus": "礼物巴士",
+	"christmas.reindeer": "小驯鹿",
+	"christmas.sleigh": "Púca 的雪橇",
+	"christmas.gingerbread": "奔跑的姜饼人",
+	"christmas.snowman": "滑冰雪人",
+	"christmas.train": "圣诞小火车",
+	"christmas.sleeping": "睡着的圣诞 Púca",
 	"about.close": "关闭",
 	"about.info.btn.aria": "关于 {label}",
 

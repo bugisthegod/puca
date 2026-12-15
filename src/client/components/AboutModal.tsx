@@ -2,6 +2,7 @@ import { History } from "lucide-preact";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { trackEvent } from "../analytics";
+import { christmasAvailable } from "../christmas";
 import { useBackToClose } from "../hooks/useBackToClose";
 import { useInstallPrompt } from "../hooks/useInstallPrompt";
 import { useLocale } from "../i18n";
@@ -221,7 +222,7 @@ export default function AboutModal({
 				>
 					<div className="about-hero">
 						<div className="about-hero__mark">
-							<PucaMark />
+							<PucaMark seasonal />
 						</div>
 						<h2 className="about-hero__name">Púca</h2>
 						<div className="about-hero__pron">
@@ -233,6 +234,7 @@ export default function AboutModal({
 
 					<div className="about-divider" />
 
+					{christmasAvailable && <HalloweenArchive christmas />}
 					<HalloweenArchive />
 
 					{onShowTour && (

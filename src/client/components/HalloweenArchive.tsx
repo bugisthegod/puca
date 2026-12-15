@@ -6,6 +6,13 @@ import {
 	X,
 } from "lucide-preact";
 import { useEffect, useRef, useState } from "react";
+import {
+	CHRISTMAS_ASSETS,
+	CHRISTMAS_BUS_ART,
+	christmasActive,
+	playChristmasSound,
+	stopChristmasSound,
+} from "../christmas";
 import { playHalloweenSound, stopHalloweenSound } from "../halloweenSound";
 import { useBackToClose } from "../hooks/useBackToClose";
 import { useLocale } from "../i18n";
@@ -20,9 +27,36 @@ const CHARACTERS = [
 	["puca-halloween.png", "halloween.archive.puca", null],
 	["puca-sleeping-halloween.png", "halloween.archive.sleeping", null],
 ] as const;
-const CARD_COUNT = CHARACTERS.length + 1;
+const christmasCharacters = [
+	[...CHRISTMAS_BUS_ART, "train" as const].map((character) => ({
+		file: `${character}.webp`,
+		label: `christmas.${character}` as const,
+		play: () => playChristmasSound(character),
+	})),
+	[
+		{
+			file: "sleeping.webp",
+			label: "christmas.sleeping" as const,
+			play: undefined,
+		},
+	],
+].flat();
+const halloweenCharacters = CHARACTERS.map(([file, label, sound]) => ({
+	file,
+	label,
+	play: sound ? () => playHalloweenSound(sound) : undefined,
+}));
 
-export default function HalloweenArchive() {
+export default function HalloweenArchive({
+	christmas = false,
+}: {
+	christmas?: boolean;
+}) {
+	const characters = christmas ? christmasCharacters : halloweenCharacters;
+	const cardCount = characters.length + 1;
+	const assetRoot = christmas ? CHRISTMAS_ASSETS : ASSET_ROOT;
+	const id = christmas ? "christmas-archive" : "halloween-archive";
+	const stopSound = christmas ? stopChristmasSound : stopHalloweenSound;
 	const { t } = useLocale();
 	const [open, setOpen] = useState(false);
 	const [active, setActive] = useState(0);
@@ -36,9 +70,9 @@ export default function HalloweenArchive() {
 		else dialog?.close();
 		return () => {
 			dialog?.close();
-			stopHalloweenSound();
+			stopSound();
 		};
-	}, [open]);
+	}, [open, stopSound]);
 
 	function goTo(index: number) {
 		const track = trackRef.current;
@@ -61,33 +95,45 @@ export default function HalloweenArchive() {
 				type="button"
 				className="about-halloween-link"
 				aria-haspopup="dialog"
-				aria-controls="halloween-archive-cards"
+				aria-controls={`${id}-cards`}
 				onClick={() => {
 					setOpen(!open);
 					setActive(0);
 				}}
 			>
 				<img
-					src={`${ASSET_ROOT}/puca-halloween.png`}
+					src={
+						christmas
+							? `${assetRoot}/sleigh.webp`
+							: `${assetRoot}/puca-halloween.png`
+					}
 					width={48}
 					height={48}
 					alt=""
 				/>
 				<span className="about-halloween-link__copy">
-					<strong>{t("halloween.archive.title")}</strong>
-					<small>10.26 — 10.31 · 2026</small>
+					<strong>
+						{t(christmas ? "christmas.title" : "halloween.archive.title")}
+					</strong>
+					<small>
+						{christmas ? "12.12 — 12.26 · 2026" : "10.26 — 10.31 · 2026"}
+					</small>
 				</span>
 				<span className="halloween-archive__badge">
-					{t("halloween.archive.ended")}
+					{t(
+						christmas && christmasActive
+							? "christmas.live"
+							: "halloween.archive.ended",
+					)}
 				</span>
 				<ArrowUpRight size={18} aria-hidden="true" />
 			</button>
 			<dialog
-				id="halloween-archive-cards"
+				id={`${id}-cards`}
 				className="halloween-archive__dialog"
 				ref={dialogRef}
-				aria-labelledby="halloween-archive-title"
-				aria-describedby="halloween-archive-description"
+				aria-labelledby={`${id}-title`}
+				aria-describedby={`${id}-description`}
 				onCancel={(event) => {
 					event.preventDefault();
 					setOpen(false);
@@ -101,11 +147,8 @@ export default function HalloweenArchive() {
 				{open && (
 					<div className="halloween-archive__body">
 						<header className="halloween-archive__header">
-							<h2
-								id="halloween-archive-title"
-								className="halloween-archive__accessible"
-							>
-								{t("halloween.archive.title")}
+							<h2 id={`${id}-title`} className="halloween-archive__accessible">
+								{t(christmas ? "christmas.title" : "halloween.archive.title")}
 							</h2>
 							<button
 								type="button"
@@ -117,15 +160,17 @@ export default function HalloweenArchive() {
 							</button>
 						</header>
 						<p
-							id="halloween-archive-description"
+							id={`${id}-description`}
 							className="halloween-archive__accessible"
 						>
-							{t("halloween.archive.intro")}
+							{t(christmas ? "christmas.ticketAlt" : "halloween.archive.intro")}
 						</p>
 						<section
 							className="halloween-archive__track"
 							ref={trackRef}
-							aria-label={t("halloween.archive.cards")}
+							aria-label={t(
+								christmas ? "christmas.cards" : "halloween.archive.cards",
+							)}
 							// biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable gallery supports arrow-key navigation.
 							tabIndex={0}
 							onKeyDown={(event) => {
@@ -136,7 +181,7 @@ export default function HalloweenArchive() {
 									Math.max(
 										0,
 										Math.min(
-											CARD_COUNT - 1,
+											cardCount - 1,
 											active + (event.key === "ArrowRight" ? 1 : -1),
 										),
 									),
@@ -158,26 +203,32 @@ export default function HalloweenArchive() {
 									}
 								});
 								if (closest !== active) {
-									stopHalloweenSound();
+									stopSound();
 									setActive(closest);
 								}
 							}}
 						>
 							<figure className="halloween-archive__card halloween-archive__card--ticket">
 								<HalloweenTicket
+									christmas={christmas}
 									key={active === 0 ? "active" : "inactive"}
 									onClose={() => setOpen(false)}
 								/>
-								<figcaption>{t("halloween.archive.ticket")}</figcaption>
+								<figcaption>
+									{t(
+										christmas ? "christmas.ticket" : "halloween.archive.ticket",
+									)}
+								</figcaption>
 							</figure>
-							{CHARACTERS.map(([file, label, sound]) => {
+							{characters.map(({ file, label, play }) => {
 								const art = (
 									<>
-										<img src={`${ASSET_ROOT}/${file}`} alt="" loading="lazy" />
-										{file === "pumpkin-marker.png" && (
+										<img src={`${assetRoot}/${file}`} alt="" loading="lazy" />
+										{(file === "pumpkin-marker.png" ||
+											file === "gift-bus.webp") && (
 											<span className="halloween-archive__route">150</span>
 										)}
-										{sound && (
+										{play && (
 											<span className="halloween-archive__sound-hint">
 												<Volume2 size={16} aria-hidden="true" />
 												{t("halloween.archive.tapSound")}
@@ -187,14 +238,14 @@ export default function HalloweenArchive() {
 								);
 								return (
 									<figure className="halloween-archive__card" key={file}>
-										{sound ? (
+										{play ? (
 											<button
 												type="button"
 												className="halloween-archive__art halloween-archive__sound"
 												aria-label={t("halloween.archive.playSound", {
 													character: t(label),
 												})}
-												onClick={() => void playHalloweenSound(sound)}
+												onClick={() => void play()}
 											>
 												{art}
 											</button>
@@ -216,12 +267,12 @@ export default function HalloweenArchive() {
 								<ChevronLeft size={18} />
 							</button>
 							<span aria-live="polite" aria-atomic="true">
-								{active + 1} / {CARD_COUNT}
+								{active + 1} / {cardCount}
 							</span>
 							<button
 								type="button"
 								onClick={() => goTo(active + 1)}
-								disabled={active === CARD_COUNT - 1}
+								disabled={active === cardCount - 1}
 								aria-label={t("halloween.archive.next")}
 							>
 								<ChevronRight size={18} />

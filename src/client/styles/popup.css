@@ -311,7 +311,7 @@
 .train-movements-table td:first-child,
 .movements-table:not(.train-movements-table) td:nth-child(2) {
 	white-space: normal;
-	overflow-wrap: break-word;
+	overflow-wrap: anywhere;
 	max-width: 220px;
 }
 

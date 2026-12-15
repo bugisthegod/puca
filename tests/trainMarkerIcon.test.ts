@@ -32,3 +32,10 @@ describe("train marker icon spec", () => {
 		expect(spec.iconAnchor).toEqual([34, 20]);
 	});
 });
+
+test("Christmas locomotives preserve their status color and overlap offset", () => {
+	const spec = buildTrainIconSpec("#f44336", { x: 14, y: -6 }, true);
+	expect(spec.html).toContain("/events/christmas-2026/train.webp");
+	expect(spec.html).toContain('style="color:#f44336"');
+	expect(spec.iconAnchor).toEqual([3, 23]);
+});

@@ -1,6 +1,11 @@
 import type { Feature, LineString } from "geojson";
 import { useEffect, useRef } from "react";
 import type { BusOperator, BusShape, BusVehicle } from "../../types";
+import {
+	bindChristmasSound,
+	busChristmasCharacter,
+	christmasActive,
+} from "../christmas";
 import { useLocale } from "../i18n";
 import {
 	type BusAnimationDurationStrategy,
@@ -225,6 +230,10 @@ export function useBusMarkers({
 		trip: BusTripPopupData | null,
 	): string {
 		return buildBusPopupContentHTML(bus, trip, {
+			christmasCharacter:
+				christmasActive && !bus.stale
+					? busChristmasCharacter(bus, operatorForBus(bus))
+					: undefined,
 			showRouteJump: Boolean(
 				onSelectBusRouteRef.current &&
 					currentBusRouteRef.current !== bus.routeShortName,
@@ -233,6 +242,7 @@ export function useBusMarkers({
 	}
 
 	function wireRouteJumpButton(popup: L.Popup) {
+		bindChristmasSound(popup.getElement?.());
 		bindBusRouteJumpButton(popup.getElement?.(), (route, dir, operator) => {
 			leafletMap.current?.closePopup();
 			if (onRouteJump.current) {

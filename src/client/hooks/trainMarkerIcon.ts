@@ -1,3 +1,5 @@
+import { christmasActive, christmasArtwork } from "../christmas";
+
 // Front-view train cab face used by vehicle markers. Body fill uses currentColor
 // so the dynamic markerColor (gray/green/orange/red by lateness) can be injected
 // via inline style on the wrapping divIcon.
@@ -28,7 +30,16 @@ function anchorWithOffset(
 export function buildTrainIconSpec(
 	color: string,
 	offset: TrainMarkerOffset = ZERO_OFFSET,
+	seasonal = false,
 ): TrainIconSpec {
+	if (seasonal) {
+		return {
+			className: "train-marker",
+			html: `<div class="train-icon christmas-train-icon" style="color:${color}">${christmasArtwork("train", 34)}</div>`,
+			iconSize: [34, 34],
+			iconAnchor: anchorWithOffset(17, 17, offset),
+		};
+	}
 	return {
 		className: "train-marker",
 		html: `<div class="train-icon" style="color:${color}">${TRAIN_SVG}</div>`,
@@ -52,7 +63,7 @@ export function makeTrainIcon(
 	color: string,
 	offset: TrainMarkerOffset = ZERO_OFFSET,
 ): L.DivIcon {
-	return L.divIcon(buildTrainIconSpec(color, offset));
+	return L.divIcon(buildTrainIconSpec(color, offset, christmasActive));
 }
 
 export function makeTrainHitIcon(
