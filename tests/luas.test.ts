@@ -16,6 +16,7 @@ import {
 	resetLuasArrivalsDataForTest,
 	resetLuasOfficialForecastCacheForTest,
 } from "../src/luas";
+import { luasArrivalsResponse } from "../src/server/luasArrivals";
 
 const testLuasArrivalsData: LuasArrivalsData = {
 	format: 2,
@@ -899,4 +900,25 @@ test("Luas realtime arrivals ignore trips without an update for the selected sto
 			(arrival) => arrival.headsign === redSaggartAtSpencerDockIgnored.headsign,
 		),
 	).toHaveLength(0);
+});
+
+test("Abbey St. arrivals endpoint hides a scheduled 00:09 tram during quiet hours", async () => {
+	mockWallClock("2026-11-18T00:05:00Z");
+	replaceLuasArrivalsDataForTest({
+		format: 2,
+		services: { tuesday: ["0100000", "20261117", "20261117"] },
+		exceptions: [],
+		arrivals: {
+			"8220GA00408": [["Red", "The Point", 86940, "tuesday", "night-trip", 1]],
+		},
+	});
+	let requests = 0;
+	globalThis.fetch = (async () => {
+		requests++;
+		return new Response(null, { status: 503 });
+	}) as unknown as typeof fetch;
+	const response = await luasArrivalsResponse("8220GA00408");
+	expect(response.status).toBe(200);
+	expect(await response.json()).toEqual([]);
+	expect(requests).toBe(0);
 });

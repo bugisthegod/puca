@@ -1,5 +1,4 @@
 import type { BusOperator as Operator } from "../types";
-import { dublinSecondsSinceMidnight } from "../utils";
 import {
 	getTripScheduledStops,
 	getTripShapeId,
@@ -9,10 +8,16 @@ import {
 } from "./schedules";
 import {
 	computeArrivalTiming,
+	createTripClock,
 	findClosestTripStop,
 	type GpsInferredDelay,
 	type LiveTripData,
+	matchesVehicleServiceDay,
+	type TripClock,
 	type TripStopPoint,
+	tripClockSeconds,
+	tripEndDelay,
+	usableDelaySeconds,
 } from "./timing";
 import type { RawTripUpdateMap } from "./tripUpdates";
 import type { GtfsVehiclePosition } from "./vehicles";
@@ -65,7 +70,7 @@ export function mergeTripStops(
 			const live = liveBySeq.get(row.sequence);
 			const stopName = stops[row.stopId]?.name ?? live?.stopId ?? row.stopId;
 			const hasExplicitDelay =
-				live?.arrivalDelaySec !== undefined && live.arrivalDelaySec !== null;
+				usableDelaySeconds(live?.arrivalDelaySec) !== null;
 			const timing = computeArrivalTiming({
 				arrivalSec: row.arrivalSec,
 				sequence: row.sequence,
@@ -85,7 +90,7 @@ export function mergeTripStops(
 				scheduledArrivalSec: row.arrivalSec,
 				expectedArrivalSec: timing.expectedArrivalSec,
 				arrivalDelaySec: timing.delaySec,
-				departureDelaySec: live?.departureDelaySec ?? null,
+				departureDelaySec: usableDelaySeconds(live?.departureDelaySec),
 				scheduleRelationship: live?.scheduleRelationship ?? "SCHEDULED",
 				isCurrent,
 			};
@@ -112,8 +117,8 @@ export function mergeTripStops(
 			lng: stops[u.stopId]?.lng ?? 0,
 			scheduledArrivalSec: null,
 			expectedArrivalSec: null,
-			arrivalDelaySec: u.arrivalDelaySec,
-			departureDelaySec: u.departureDelaySec,
+			arrivalDelaySec: usableDelaySeconds(u.arrivalDelaySec),
+			departureDelaySec: usableDelaySeconds(u.departureDelaySec),
 			scheduleRelationship: u.scheduleRelationship,
 			isCurrent: i === 0,
 		}),
@@ -132,7 +137,9 @@ function inferDelayFromVehiclePosition(
 	scheduledRows: ScheduledRow[],
 	stops: StopsDict,
 	vehicle: { lat: number; lng: number } | null,
-	nowSec: number,
+	clock: TripClock,
+	serviceDay?: number,
+	live?: LiveTripData,
 ): GpsInferredDelay | null {
 	if (!vehicle || scheduledRows.length === 0) return null;
 	const tripStopCoords = scheduledRows.flatMap((row): TripStopPoint[] => {
@@ -150,9 +157,20 @@ function inferDelayFromVehiclePosition(
 	});
 	const best = findClosestTripStop(vehicle, tripStopCoords);
 	if (!best || best.arrivalSec === undefined) return null;
+	const tripEndSec = scheduledRows.at(-1)?.arrivalSec ?? best.arrivalSec;
 	return {
 		fromSequence: best.sequence,
-		delaySec: Math.max(0, nowSec - best.arrivalSec),
+		delaySec: Math.max(
+			0,
+			tripClockSeconds(
+				clock,
+				tripEndSec,
+				serviceDay,
+				tripEndSec + tripEndDelay(live),
+				live?.firstObservation,
+				scheduledRows[0]?.arrivalSec,
+			) - best.arrivalSec,
+		),
 	};
 }
 
@@ -161,24 +179,29 @@ export function getBusTripStopsFromCache({
 	tripId,
 	tripUpdates,
 	vehicles,
-	nowSec = dublinSecondsSinceMidnight(),
+	clock = createTripClock(),
 }: {
 	operator: Operator;
 	tripId: string;
 	tripUpdates: RawTripUpdateMap;
 	vehicles: readonly GtfsVehiclePosition[];
-	nowSec?: number;
+	clock?: TripClock;
 }): TripUpdate | null {
 	const stops = operatorStops[operator];
-	const liveTrip = tripUpdates.get(tripId);
+	const update = tripUpdates.get(tripId);
 	const scheduledRows = getTripScheduledStops(operator, tripId);
 	const shapeId = getTripShapeId(operator, tripId);
 	const vehicle = vehicles.find((v) => v.tripId === tripId) ?? null;
+	const liveTrip = matchesVehicleServiceDay(update, vehicle?.serviceDay)
+		? update
+		: undefined;
 	const gpsInferredDelay = inferDelayFromVehiclePosition(
 		scheduledRows,
 		stops,
 		vehicle,
-		nowSec,
+		clock,
+		vehicle?.serviceDay ?? liveTrip?.serviceDay,
+		liveTrip,
 	);
 	return mergeTripStops(
 		tripId,
