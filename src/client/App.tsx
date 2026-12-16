@@ -1023,6 +1023,10 @@ function App() {
 			{showAbout && (
 				<AboutModal
 					onClose={() => setShowAbout(false)}
+					onShowChristmas={() => {
+						setShowAbout(false);
+						setShowChristmas(true);
+					}}
 					onShowRelease={() => {
 						setShowAbout(false);
 						setShowRelease(true);

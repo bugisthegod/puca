@@ -35,7 +35,7 @@ export function buildTrainIconSpec(
 	if (seasonal) {
 		return {
 			className: "train-marker",
-			html: `<div class="train-icon christmas-train-icon" style="color:${color}">${christmasArtwork("train", 34)}</div>`,
+			html: `<div class="train-icon christmas-train-icon">${christmasArtwork("train", 34)}</div>`,
 			iconSize: [34, 34],
 			iconAnchor: anchorWithOffset(17, 17, offset),
 		};

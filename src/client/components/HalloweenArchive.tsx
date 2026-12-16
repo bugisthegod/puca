@@ -31,7 +31,10 @@ const christmasCharacters = [
 	[...CHRISTMAS_BUS_ART, "train" as const].map((character) => ({
 		file: `${character}.webp`,
 		label: `christmas.${character}` as const,
-		play: () => playChristmasSound(character),
+		play:
+			character === "gift-bus"
+				? undefined
+				: () => playChristmasSound(character),
 	})),
 	[
 		{
@@ -49,8 +52,10 @@ const halloweenCharacters = CHARACTERS.map(([file, label, sound]) => ({
 
 export default function HalloweenArchive({
 	christmas = false,
+	onOpenTicket,
 }: {
 	christmas?: boolean;
+	onOpenTicket?: () => void;
 }) {
 	const characters = christmas ? christmasCharacters : halloweenCharacters;
 	const cardCount = characters.length + 1;
@@ -95,8 +100,9 @@ export default function HalloweenArchive({
 				type="button"
 				className="about-halloween-link"
 				aria-haspopup="dialog"
-				aria-controls={`${id}-cards`}
+				aria-controls={onOpenTicket ? undefined : `${id}-cards`}
 				onClick={() => {
+					if (onOpenTicket) return onOpenTicket();
 					setOpen(!open);
 					setActive(0);
 				}}

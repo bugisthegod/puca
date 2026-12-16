@@ -151,7 +151,6 @@ Bun.serve({
 				"snowman.webp",
 				"train.webp",
 				"sleeping.webp",
-				"gift-bus.wav",
 				"reindeer.wav",
 				"sleigh.wav",
 				"gingerbread.wav",

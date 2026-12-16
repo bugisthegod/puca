@@ -39,6 +39,8 @@ export function christmasSoundButton(
 	character: ChristmasCharacter,
 	label: string,
 ) {
+	if (character === "gift-bus")
+		return `<span class="christmas-sound">${christmasArtwork(character, 56)}</span>`;
 	return `<button class="christmas-sound" type="button" data-christmas-sound="${character}" aria-label="${label}">${christmasArtwork(character, 56)}</button>`;
 }
 
@@ -80,7 +82,7 @@ export function stopChristmasSound() {
 }
 
 export async function playChristmasSound(character: ChristmasCharacter) {
-	if (typeof AudioContext === "undefined") return;
+	if (character === "gift-bus" || typeof AudioContext === "undefined") return;
 	stopChristmasSound();
 	const token = generation;
 	try {
@@ -118,7 +120,9 @@ export async function playChristmasSound(character: ChristmasCharacter) {
 }
 
 export function bindChristmasSound(root: HTMLElement | null | undefined) {
-	const button = root?.querySelector<HTMLButtonElement>(".christmas-sound");
+	const button = root?.querySelector<HTMLButtonElement>(
+		"button.christmas-sound",
+	);
 	if (!button) return;
 	const character = button.dataset.christmasSound as ChristmasCharacter;
 	button.onclick = (event) => {

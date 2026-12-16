@@ -2,7 +2,7 @@ import { History } from "lucide-preact";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { trackEvent } from "../analytics";
-import { christmasAvailable } from "../christmas";
+import { christmasActive, christmasAvailable } from "../christmas";
 import { useBackToClose } from "../hooks/useBackToClose";
 import { useInstallPrompt } from "../hooks/useInstallPrompt";
 import { useLocale } from "../i18n";
@@ -11,6 +11,7 @@ import PucaMark from "./PucaMark";
 
 type AboutModalProps = {
 	onClose: () => void;
+	onShowChristmas: () => void;
 	onShowTour?: () => void;
 	onShowRelease?: () => void;
 	compassPref?: boolean;
@@ -117,6 +118,7 @@ function SettingRow({
 
 export default function AboutModal({
 	onClose,
+	onShowChristmas,
 	onShowTour,
 	onShowRelease,
 	compassPref,
@@ -234,7 +236,12 @@ export default function AboutModal({
 
 					<div className="about-divider" />
 
-					{christmasAvailable && <HalloweenArchive christmas />}
+					{christmasAvailable && (
+						<HalloweenArchive
+							christmas
+							onOpenTicket={christmasActive ? onShowChristmas : undefined}
+						/>
+					)}
 					<HalloweenArchive />
 
 					{onShowTour && (

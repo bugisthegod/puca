@@ -3,20 +3,8 @@
 	height: 36px;
 }
 .christmas-train-icon {
-	position: relative;
 	width: 34px;
 	height: 34px;
-}
-.christmas-train-icon::after {
-	content: "";
-	position: absolute;
-	left: 2px;
-	bottom: 3px;
-	width: 7px;
-	height: 7px;
-	border: 1px solid #fff;
-	border-radius: 50%;
-	background: currentColor;
 }
 .popup-summary:has(> .christmas-sound) {
 	display: grid;
@@ -35,10 +23,12 @@
 	border: 1px solid #a68b60;
 	border-radius: 10px;
 	background: #fff5e3;
+}
+button.christmas-sound {
 	cursor: pointer;
 }
-.christmas-sound:hover,
-.christmas-sound:focus-visible {
+button.christmas-sound:hover,
+button.christmas-sound:focus-visible {
 	outline: 2px solid #34604c;
 	outline-offset: 2px;
 }
@@ -198,8 +188,7 @@
 	--glass-border: #f6c66bc4;
 	--christmas-red: #c42539;
 }
-.christmas-map ~ #info-panel:is(.mode-switch, .off-hours-panel),
-.christmas-map ~ .back-to-all-btn {
+.christmas-map ~ #info-panel:is(.mode-switch, .off-hours-panel) {
 	background: var(--glass-bg);
 	border: 1px solid var(--glass-border);
 	color: var(--glass-text);
@@ -207,23 +196,49 @@
 .christmas-map ~ #info-panel :is(.mode-switch__option, .off-hours-panel__mode) {
 	color: var(--glass-text);
 }
+.christmas-map ~ .bus-map-focus-control .bus-map-focus-fab {
+	background: var(--glass-bg);
+}
+.christmas-map ~ .bus-map-focus-control .bus-map-focus-fab:hover {
+	background: #20553e;
+}
+.christmas-map ~ .bus-map-focus-control .bus-map-focus-popover,
 .christmas-map ~ #info-panel.mode-switch {
+	color: #40372f;
 	background: #fff8e6;
 	border-color: #cb963e;
 	box-shadow:
 		0 3px 10px #69320e30,
 		inset 0 0 0 2px #fffdf6;
 }
+.christmas-map ~ .bus-map-focus-control .bus-map-focus-popover__option,
 .christmas-map ~ #info-panel .mode-switch__option {
 	color: #115c3e;
 }
+.christmas-map
+	~ .bus-map-focus-control
+	.bus-map-focus-fab[aria-expanded="true"],
+.christmas-map
+	~ .bus-map-focus-control
+	.bus-map-focus-popover__option.is-selected,
 .christmas-map ~ #info-panel button[aria-pressed="true"],
-.christmas-map ~ #search-panel .search-btn:not(.clear-btn) {
+.christmas-map ~ .back-to-all-btn,
+.christmas-map ~ #search-panel .search-btn {
 	background: var(--christmas-red);
 	color: var(--glass-text);
 	box-shadow:
 		inset 0 0 0 1px #ffcd8066,
 		0 2px 5px #06190c55;
+}
+.christmas-map ~ .bus-map-focus-control .bus-map-focus-popover__live svg {
+	fill: currentColor;
+	stroke: currentColor;
+}
+.christmas-map
+	~ .bus-map-focus-control
+	.is-selected
+	.bus-map-focus-popover__live {
+	color: #f6c66b;
 }
 .christmas-map ~ .fav-fab svg {
 	fill: #f6c66b;
@@ -250,15 +265,121 @@
 	pointer-events: none;
 }
 .christmas-map ~ .fab:hover,
-.christmas-map ~ #search-panel .fab:hover,
-.christmas-map ~ .back-to-all-btn:hover {
+.christmas-map ~ #search-panel .fab:hover {
 	background: #08734a;
 }
-.christmas-map ~ #search-panel .search-field input:focus {
-	border-color: #f6c66b;
+.christmas-map ~ .back-to-all-btn:hover,
+.christmas-map ~ #search-panel .search-btn:hover:not(:disabled) {
+	background: #a11b30;
 }
-.christmas-map ~ #search-panel input::placeholder {
-	color: #d1d9cb;
+.christmas-map ~ #search-panel:not(.collapsed),
+.christmas-map ~ #info-panel.info-panel--detail {
+	--christmas-panel-row: #22664e;
+	background: #0c382c;
+	color: #fff8e6;
+	border-color: #0c362a;
+	box-shadow:
+		inset 0 0 0 1px #edc786,
+		0 3px 6px #16362b40,
+		0 8px 22px #16362b2b;
+}
+.christmas-map ~ #search-panel {
+	:is(.stop-selected, .luas-stop-selected, .direction-status) {
+		background: transparent;
+		color: #fff8e6;
+		border-block-color: transparent;
+		border-right-color: transparent;
+	}
+	:is(.stop-selected__text, .luas-stop-selected__text) span,
+	.fav-star[aria-pressed="false"] {
+		color: #fff0d6;
+	}
+	:where(
+			.search-field input,
+			.swap-btn,
+			.direction-btn,
+			.stop-arrival,
+			.train-item
+		) {
+		background: var(--christmas-panel-row);
+		color: #fffaf0;
+		border: 1px solid #ffffff26;
+	}
+	.search-field input:focus {
+		border-color: #f6c66b;
+		box-shadow: 0 0 0 1px #f6c66b;
+	}
+	input::placeholder,
+	.train-item-route,
+	.train-item-times {
+		color: #dceee2;
+	}
+	.station-dropdown {
+		color: #fff8e6;
+		background: #164b35;
+	}
+	.bus-result-heading,
+	.search-empty {
+		color: #f4dfb9;
+	}
+	.stop-arrival__headsign {
+		color: inherit;
+	}
+	.stop-arrival__eta,
+	.train-item-code {
+		color: #fff1bd;
+	}
+	.stop-arrivals__empty,
+	.search-result-msg.has-results {
+		color: #fff0d6;
+	}
+	.search-result-msg.no-results {
+		color: #ffb9ac;
+	}
+	.stop-arrival__eta.late {
+		color: #ffcebc;
+	}
+	.stop-arrival--scheduled {
+		opacity: 0.8;
+	}
+	.stop-arrival:hover:not(:disabled),
+	.direction-btn:hover,
+	.train-item:hover,
+	.swap-btn:hover {
+		background: #297457;
+		border-color: #edc786;
+		box-shadow: none;
+	}
+	.stop-arrival--selected,
+	.stop-arrival--selected:hover:not(:disabled) {
+		background: #ffda84;
+		color: #312719;
+		border-color: #f6c66b;
+		box-shadow: inset 4px 0 var(--christmas-red);
+		.stop-arrival__eta {
+			color: #104633;
+		}
+		.stop-arrival__eta.late {
+			color: #982030;
+		}
+	}
+}
+.christmas-map ~ #info-panel.info-panel--detail {
+	.info-stop-summary {
+		background: var(--christmas-panel-row);
+	}
+	.info-stop-summary__stop strong,
+	.info-stop-summary__meta {
+		color: #ffe198;
+	}
+	.info-stop-summary__stop span,
+	.info-stop-summary__headsign {
+		color: #fffaf0;
+	}
+	.info-stop-summary__updated,
+	.info-stop-summary__empty {
+		color: #dceee2;
+	}
 }
 .christmas-map .bus-label {
 	outline: 1px solid rgb(255 227 174 / 65%);

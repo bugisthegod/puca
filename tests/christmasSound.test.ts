@@ -99,10 +99,19 @@ describe("Christmas character sounds", () => {
 		expect(snowman?.stopped).toBe(false);
 	});
 
+	test("the gift bus is static artwork with no recording", async () => {
+		const { christmasSoundButton, playChristmasSound } = await christmas();
+		const art = christmasSoundButton("gift-bus", "Play");
+		expect(art).toContain("gift-bus.webp");
+		expect(art).not.toContain("<button");
+		await playChristmasSound("gift-bus");
+		expect(urls).toHaveLength(0);
+	});
+
 	test("recordings are fetched once and replayed from memory", async () => {
 		const { playChristmasSound } = await christmas();
-		await playChristmasSound("gift-bus");
-		await playChristmasSound("gift-bus");
+		await playChristmasSound("snowman");
+		await playChristmasSound("snowman");
 		expect(urls).toHaveLength(1);
 		expect(FakeContext.instances[0]!.sources).toHaveLength(2);
 	});
