@@ -122,7 +122,7 @@ export default function HalloweenArchive({
 						{t(christmas ? "christmas.title" : "halloween.archive.title")}
 					</strong>
 					<small>
-						{christmas ? "12.12 — 12.26 · 2026" : "10.26 — 10.31 · 2026"}
+						{christmas ? "12.16 — 12.31 · 2026" : "10.26 — 10.31 · 2026"}
 					</small>
 				</span>
 				<span className="halloween-archive__badge">

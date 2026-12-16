@@ -1,8 +1,8 @@
 import type { BusOperator, BusVehicle } from "../types";
 
 export const CHRISTMAS_ASSETS = "/events/christmas-2026";
-export const CHRISTMAS_START = Date.UTC(2026, 11, 12);
-export const CHRISTMAS_END = Date.UTC(2026, 11, 27);
+export const CHRISTMAS_START = Date.UTC(2026, 11, 16);
+export const CHRISTMAS_END = Date.UTC(2027, 0, 1);
 export const CHRISTMAS_SEEN_KEY = "puca-christmas-2026-seen";
 
 export const CHRISTMAS_BUS_ART = [
