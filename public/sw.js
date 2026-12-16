@@ -27,6 +27,8 @@ const PRECACHE_URLS = [
 	"/icon.svg",
 	"/puca-jack-o.svg?v=transparent-1",
 	"/puca-sleeping.svg?v=transparent-1",
+	// Off-hours panel art during the Christmas event, so it also loads offline.
+	"/events/christmas-2026/sleeping.webp",
 	"/splash/iphone-17-pro-max.png",
 	"/splash/iphone-17.png",
 	"/splash/iphone-16-pro-max.png",
@@ -77,7 +79,7 @@ function isTileRequest(url) {
 		return false;
 
 	const cartoMatch = url.pathname.match(
-		/^\/rastertiles\/(?:voyager|dark_all)\/(\d{1,2})\/\d+\/\d+(?:@2x)?\.png$/,
+		/^\/(?:rastertiles\/voyager|(?:rastertiles\/)?dark_all)\/(\d{1,2})\/\d+\/\d+(?:@2x)?\.png$/,
 	);
 	const railwayMatch = url.pathname.match(
 		/^\/standard\/(\d{1,2})\/\d+\/\d+\.png$/,
@@ -92,6 +94,9 @@ function isTileRequest(url) {
 self.addEventListener("fetch", (event) => {
 	const req = event.request;
 	if (req.method !== "GET") return;
+	// Let the browser handle byte ranges. Cache Storage rejects 206 responses,
+	// and a cached full response cannot satisfy a byte-range request as-is.
+	if (req.headers.has("Range")) return;
 
 	const url = new URL(req.url);
 

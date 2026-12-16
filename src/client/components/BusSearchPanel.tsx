@@ -27,6 +27,7 @@ import {
 	stopSearchCacheKey,
 	type UnifiedResult,
 } from "./busSearchModel";
+import ChristmasSleepingPuca from "./ChristmasSleepingPuca";
 import FavStar from "./FavStar";
 
 export type {
@@ -114,6 +115,8 @@ function BusSearchPanel({
 	const [stopQuery, setStopQuery] = useState(initialQueries.stopQuery);
 	const activeQuery = activeBusSearchQuery(busSearchTab, routeQuery, stopQuery);
 	const [stopResults, setStopResults] = useState<StopSearchResult[]>([]);
+	// Last query whose stop search finished; stopResults always belong to it.
+	const [settledStopQuery, setSettledStopQuery] = useState("");
 	const [selectedStop, setSelectedStop] = useState<StopSearchResult | null>(
 		null,
 	);
@@ -199,11 +202,13 @@ function BusSearchPanel({
 			(busSearchTab === "stop" && (selectedStop || busStopId))
 		) {
 			setStopResults([]);
+			setSettledStopQuery("");
 			return;
 		}
 		const q = activeQuery.trim();
 		if (!q) {
 			setStopResults([]);
+			setSettledStopQuery("");
 			return;
 		}
 		const key = stopSearchCacheKey(q);
@@ -211,6 +216,7 @@ function BusSearchPanel({
 		if (cached) {
 			rememberStopSearchResults(key, cached);
 			setStopResults(cached);
+			setSettledStopQuery(q);
 			return;
 		}
 		let cancelled = false;
@@ -226,10 +232,13 @@ function BusSearchPanel({
 					if (cancelled || ac.signal.aborted) return;
 					rememberStopSearchResults(key, data);
 					setStopResults(data);
+					setSettledStopQuery(q);
 				})
 				.catch((err) => {
 					if ((err as Error).name === "AbortError") return;
-					if (!cancelled) setStopResults([]);
+					if (cancelled) return;
+					setStopResults([]);
+					setSettledStopQuery(q);
 				});
 		}, STOP_SEARCH_DEBOUNCE_MS);
 		return () => {
@@ -366,6 +375,12 @@ function BusSearchPanel({
 		...routeResults.map((route) => ({ kind: "route" as const, route })),
 		...stopResults.map((stop) => ({ kind: "stop" as const, stop })),
 	];
+	// A new query waits for its first stop search instead of flashing "no
+	// results" during debounce and fetch. Refining a query that already had no
+	// results keeps that state up until the next search returns.
+	const showResults =
+		unifiedResults.length > 0 ||
+		(activeQuery.trim() !== "" && settledStopQuery !== "");
 
 	function handleUnifiedQueryChange(value: string) {
 		if (busSearchTab === "stop") setStopQuery(value);
@@ -597,69 +612,69 @@ function BusSearchPanel({
 									onKeyDown={handleKeyDown}
 									onSelect={collapseSelection}
 								/>
-								{focused &&
-									(unifiedResults.length > 0 || activeQuery.trim()) && (
-										<div className="station-dropdown bus-unified-results">
-											{routeResults.length > 0 && (
-												<div className="bus-result-group">
-													<div className="bus-result-heading">
-														{t("bus.search.group.routes")}
-													</div>
-													<ul>
-														{routeResults.map((r, i) => (
-															<li
-																key={`route:${r.operator}:${r.id}`}
-																className={`route-result route-result--${r.operator}${i === highlightIndex ? " highlighted" : ""}`}
-																onMouseDown={() => selectRoute(r)}
-																onMouseEnter={() => setHighlightIndex(i)}
+								{focused && showResults && (
+									<div className="station-dropdown bus-unified-results">
+										{routeResults.length > 0 && (
+											<div className="bus-result-group">
+												<div className="bus-result-heading">
+													{t("bus.search.group.routes")}
+												</div>
+												<ul>
+													{routeResults.map((r, i) => (
+														<li
+															key={`route:${r.operator}:${r.id}`}
+															className={`route-result route-result--${r.operator}${i === highlightIndex ? " highlighted" : ""}`}
+															onMouseDown={() => selectRoute(r)}
+															onMouseEnter={() => setHighlightIndex(i)}
+														>
+															<strong>{r.shortName}</strong> — {r.longName}
+															<span
+																className={`operator-badge operator-badge--${r.operator}`}
+																title={BUS_OPERATOR_LABEL[r.operator]}
 															>
-																<strong>{r.shortName}</strong> — {r.longName}
+																{BUS_OPERATOR_INITIALS[r.operator]}
+															</span>
+														</li>
+													))}
+												</ul>
+											</div>
+										)}
+										{stopResults.length > 0 && (
+											<div className="bus-result-group">
+												<div className="bus-result-heading">
+													{t("bus.search.group.stops")}
+												</div>
+												<ul>
+													{stopResults.map((s, i) => {
+														const index = routeResults.length + i;
+														return (
+															<li
+																key={`stop:${s.operator}:${s.id}`}
+																className={`stop-result stop-result--${s.operator}${index === highlightIndex ? " highlighted" : ""}`}
+																onMouseDown={() => selectStop(s)}
+																onMouseEnter={() => setHighlightIndex(index)}
+															>
+																<strong>{s.code || s.id}</strong> — {s.name}
 																<span
-																	className={`operator-badge operator-badge--${r.operator}`}
-																	title={BUS_OPERATOR_LABEL[r.operator]}
+																	className={`operator-badge operator-badge--${s.operator}`}
+																	title={BUS_OPERATOR_LABEL[s.operator]}
 																>
-																	{BUS_OPERATOR_INITIALS[r.operator]}
+																	{BUS_OPERATOR_INITIALS[s.operator]}
 																</span>
 															</li>
-														))}
-													</ul>
-												</div>
-											)}
-											{stopResults.length > 0 && (
-												<div className="bus-result-group">
-													<div className="bus-result-heading">
-														{t("bus.search.group.stops")}
-													</div>
-													<ul>
-														{stopResults.map((s, i) => {
-															const index = routeResults.length + i;
-															return (
-																<li
-																	key={`stop:${s.operator}:${s.id}`}
-																	className={`stop-result stop-result--${s.operator}${index === highlightIndex ? " highlighted" : ""}`}
-																	onMouseDown={() => selectStop(s)}
-																	onMouseEnter={() => setHighlightIndex(index)}
-																>
-																	<strong>{s.code || s.id}</strong> — {s.name}
-																	<span
-																		className={`operator-badge operator-badge--${s.operator}`}
-																		title={BUS_OPERATOR_LABEL[s.operator]}
-																	>
-																		{BUS_OPERATOR_INITIALS[s.operator]}
-																	</span>
-																</li>
-															);
-														})}
-													</ul>
-												</div>
-											)}
-											{unifiedResults.length === 0 && (
-												<div className="search-empty">
-													{t("bus.search.empty.any")}
-												</div>
-											)}
-										</div>
-									)}
+														);
+													})}
+												</ul>
+											</div>
+										)}
+										{unifiedResults.length === 0 && (
+											<div className="search-empty">
+												<ChristmasSleepingPuca />
+												{t("bus.search.empty.any")}
+											</div>
+										)}
+									</div>
+								)}
 							</div>
 						)}
 					{selectedRoute && (

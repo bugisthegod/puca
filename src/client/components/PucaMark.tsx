@@ -1,8 +1,21 @@
+import { CHRISTMAS_ASSETS, christmasActive } from "../christmas";
+
 type Props = {
 	size?: number;
+	seasonal?: boolean;
 };
 
-export default function PucaMark({ size = 72 }: Props) {
+export default function PucaMark({ size = 72, seasonal = false }: Props) {
+	if (seasonal && christmasActive) {
+		return (
+			<img
+				src={`${CHRISTMAS_ASSETS}/sleigh.webp`}
+				width={size}
+				height={size}
+				alt=""
+			/>
+		);
+	}
 	return (
 		<svg
 			viewBox="0 0 512 512"

@@ -12,6 +12,8 @@ import {
 	parseRoute,
 	parseTrainProgress,
 } from "../../utils";
+import { bindChristmasSound } from "../christmas";
+import { useLocale } from "../i18n";
 import { attachPopupScrollbar } from "./popupScrollbar";
 import { projectOntoRoute } from "./routeProjection";
 import {
@@ -60,6 +62,9 @@ export interface TrainMarkerEntry {
 	lastPingTime: number | null; // when the last GPS ping was processed (performance.now ms)
 	offRoute: boolean; // true when GPS >500m from polyline
 	originDestKey: string | null; // "origin_lower|dest_lower" — used to dedupe shape fetches
+	// What the popup last showed (undefined while movements load), so a
+	// language switch can rebuild it.
+	popupView?: TrainMovement[] | "error";
 }
 
 export type FocusTrainResult = "focused" | "unavailable" | "cancelled";
@@ -202,6 +207,7 @@ export function useTrainMarkers({
 		boardingStationCode?: string,
 	) => Promise<FocusTrainResult>;
 } {
+	const { locale } = useLocale();
 	const markers = useRef<Map<string, TrainMarkerEntry>>(new Map());
 
 	// Stable refs for values used in closures (avoids stale captures)
@@ -340,6 +346,38 @@ export function useTrainMarkers({
 		}
 	}
 
+	function trainPopupHTML(entry: TrainMarkerEntry): string {
+		const view = entry.popupView;
+		if (view === "error") return buildTrainPopupErrorHTML(entry.train);
+		if (view) return buildTrainPopupWithMovements(entry.train, view);
+		return buildTrainPopupHTML(entry.train);
+	}
+
+	function scrollTrainPopupToCurrent(popup: L.Popup) {
+		requestAnimationFrame(() => {
+			const wrap = popup
+				.getElement()
+				?.querySelector<HTMLElement>(".popup-table-wrap");
+			if (wrap) attachPopupScrollbar(wrap);
+			const current = wrap?.querySelector("tr.movement-current");
+			if (wrap && current) {
+				const currentRect = current.getBoundingClientRect();
+				const rowTop =
+					currentRect.top - wrap.getBoundingClientRect().top + wrap.scrollTop;
+				const headerHeight =
+					wrap.querySelector("thead")?.getBoundingClientRect().height ?? 0;
+				// Centre within the visible rows below the sticky table header.
+				const rowOffset =
+					headerHeight +
+					Math.max(
+						0,
+						(wrap.clientHeight - headerHeight - currentRect.height) / 2,
+					);
+				wrap.scrollTop = Math.max(0, rowTop - rowOffset);
+			}
+		});
+	}
+
 	async function onMarkerClick(
 		trainCode: string,
 		options?: { preserveSummary?: boolean },
@@ -348,6 +386,7 @@ export function useTrainMarkers({
 		if (!entry) return;
 
 		const { marker, train } = entry;
+		entry.popupView = undefined;
 
 		if (!options?.preserveSummary) onTrainFocusSummaryRef.current?.(null);
 
@@ -358,6 +397,7 @@ export function useTrainMarkers({
 				autoPan: false,
 			})
 			.openPopup();
+		bindChristmasSound(marker.getPopup()?.getElement());
 		leafletMap.current?.panTo(marker.getLatLng(), {
 			animate: true,
 			duration: 0.4,
@@ -369,39 +409,20 @@ export function useTrainMarkers({
 			const movements: TrainMovement[] = await res.json();
 			const popup = marker.getPopup();
 			if (popup?.isOpen()) {
+				entry.popupView = movements;
 				popup.setContent(buildTrainPopupWithMovements(train, movements));
+				bindChristmasSound(popup.getElement());
 				// Scroll to current stop after DOM updates
-				requestAnimationFrame(() => {
-					const wrap = popup
-						.getElement()
-						?.querySelector<HTMLElement>(".popup-table-wrap");
-					if (wrap) attachPopupScrollbar(wrap);
-					const current = wrap?.querySelector("tr.movement-current");
-					if (wrap && current) {
-						const currentRect = current.getBoundingClientRect();
-						const rowTop =
-							currentRect.top -
-							wrap.getBoundingClientRect().top +
-							wrap.scrollTop;
-						const headerHeight =
-							wrap.querySelector("thead")?.getBoundingClientRect().height ?? 0;
-						// Centre within the visible rows below the sticky table header.
-						const rowOffset =
-							headerHeight +
-							Math.max(
-								0,
-								(wrap.clientHeight - headerHeight - currentRect.height) / 2,
-							);
-						wrap.scrollTop = Math.max(0, rowTop - rowOffset);
-					}
-				});
+				scrollTrainPopupToCurrent(popup);
 			}
 		} catch {
 			const e = markers.current.get(trainCode);
 			if (!e) return;
 			const popup = e.marker.getPopup();
 			if (popup?.isOpen()) {
+				e.popupView = "error";
 				popup.setContent(buildTrainPopupErrorHTML(e.train));
+				bindChristmasSound(popup.getElement());
 			}
 		}
 	}
@@ -664,6 +685,17 @@ export function useTrainMarkers({
 		// Intentional deps: visibility changes follow search/mode only.
 		// Marker/map refs are read in place to avoid rebuilding marker state.
 	}, [searchCodes, mode]);
+
+	// Leaflet owns popup HTML outside React; rebuild the open popup on language changes.
+	useEffect(() => {
+		for (const entry of markers.current.values()) {
+			const popup = entry.marker.getPopup();
+			if (!popup?.isOpen()) continue;
+			popup.setContent(trainPopupHTML(entry));
+			bindChristmasSound(popup.getElement());
+			scrollTrainPopupToCurrent(popup);
+		}
+	}, [locale]);
 
 	// -------------------------------------------------------------------------
 	// Public API

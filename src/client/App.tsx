@@ -27,12 +27,14 @@ import {
 	planBusStopSelection,
 	shouldClearBusFocusForRouteSelection,
 } from "./busNavigation";
+import { CHRISTMAS_SEEN_KEY, christmasActive } from "./christmas";
 import AboutModal from "./components/AboutModal";
 import BusMapViewToggle from "./components/BusMapViewToggle";
 import BusSearchPanel, {
 	type BusStopSummary,
 	type StopSearchResult,
 } from "./components/BusSearchPanel";
+import ChristmasNotice from "./components/ChristmasNotice";
 import ErrorBoundary from "./components/ErrorBoundary";
 import FavoritesModal from "./components/FavoritesModal";
 import InfoPanel from "./components/InfoPanel";
@@ -391,6 +393,24 @@ function App() {
 	}, [busMapView, busStops, mode, showToast, t]);
 	const [showAbout, setShowAbout] = useState(false);
 	const [showRelease, setShowRelease] = useState(hasUnreadRelease);
+	const [showChristmas, setShowChristmas] = useState(() => {
+		try {
+			return (
+				christmasActive && localStorage.getItem(CHRISTMAS_SEEN_KEY) !== "1"
+			);
+		} catch {
+			return christmasActive;
+		}
+	});
+	function closeChristmas() {
+		setShowChristmas(false);
+		setShowRelease(false);
+		try {
+			localStorage.setItem(CHRISTMAS_SEEN_KEY, "1");
+		} catch {
+			// The current page still remembers dismissal.
+		}
+	}
 	function closeRelease() {
 		markReleaseSeen();
 		setShowRelease(false);
@@ -913,7 +933,12 @@ function App() {
 
 	return (
 		<>
-			<div id="map" ref={mapRef} />
+			<div
+				id="map"
+				ref={mapRef}
+				className={christmasActive ? "christmas-map" : undefined}
+			/>
+			{christmasActive && <div className="christmas-snow" aria-hidden="true" />}
 			{showNoTrainPositions && (
 				<div className="map-empty-state" role="status" aria-live="polite">
 					<div className="map-empty-state__title">
@@ -992,12 +1017,16 @@ function App() {
 				aria-label={t("fab.about.aria")}
 				title={t("fab.about.aria")}
 			>
-				<PucaMark size={28} />
+				<PucaMark size={28} seasonal />
 				{!seenAbout && <span className="about-fab__badge" aria-hidden="true" />}
 			</button>
 			{showAbout && (
 				<AboutModal
 					onClose={() => setShowAbout(false)}
+					onShowChristmas={() => {
+						setShowAbout(false);
+						setShowChristmas(true);
+					}}
 					onShowRelease={() => {
 						setShowAbout(false);
 						setShowRelease(true);
@@ -1018,9 +1047,21 @@ function App() {
 				/>
 			)}
 			{showTour && <OnboardingTour steps={tourSteps} onClose={closeTour} />}
-			{showRelease && !showTour && !showAbout && !showFavs && (
-				<ReleaseNotice onClose={closeRelease} />
+			{showChristmas && !showTour && !showAbout && !showFavs && (
+				<ChristmasNotice
+					onClose={closeChristmas}
+					onStart={() => {
+						closeChristmas();
+						handleModeChange("bus");
+						dispatchBusNavigation({ type: "set-view", view: "live" });
+					}}
+				/>
 			)}
+			{showRelease &&
+				!showChristmas &&
+				!showTour &&
+				!showAbout &&
+				!showFavs && <ReleaseNotice onClose={closeRelease} />}
 			{showFavs && (
 				<FavoritesModal
 					onClose={handleCloseFavorites}

@@ -65,3 +65,20 @@ describe("bus marker icon spec", () => {
 		expect(spec.html).not.toContain("<C&1>");
 	});
 });
+
+test("uses a stable Christmas bus character and retains its route label", () => {
+	const first = buildBusIconSpec(bus(), "dublinbus", true);
+	const update = buildBusIconSpec(
+		bus({ tripId: "trip-2", timestamp: 2_000 }),
+		"dublinbus",
+		true,
+	);
+	expect(first.html).toMatch(
+		/\/events\/christmas-2026\/(gift-bus|reindeer|sleigh|gingerbread|snowman)\.webp/,
+	);
+	expect(first.html).toContain(">C1<");
+	expect(update).toEqual(first);
+	expect(
+		buildBusIconSpec(bus({ stale: true }), "dublinbus", true).html,
+	).toContain("bus-puca");
+});

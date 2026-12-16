@@ -1,6 +1,11 @@
 import type { Feature, LineString } from "geojson";
 import { useEffect, useRef } from "react";
 import type { BusOperator, BusShape, BusVehicle } from "../../types";
+import {
+	bindChristmasSound,
+	busChristmasCharacter,
+	christmasActive,
+} from "../christmas";
 import { useLocale } from "../i18n";
 import {
 	type BusAnimationDurationStrategy,
@@ -61,6 +66,8 @@ const ROUTE_DETAIL_FALLBACK_MS = ROUTE_FLY_DURATION_MS + 700;
 export interface BusMarkerEntry {
 	marker: L.Marker;
 	bus: BusVehicle;
+	// busIconKey() of the bus the marker icon was last built from.
+	iconKey: string;
 	tripData?: BusTripPopupData | null;
 	tripUpdatedAtMs?: number;
 	// Latest GPS lat/lng — used for viewport culling and as the off-route LERP target.
@@ -175,6 +182,16 @@ export function useBusMarkers({
 		return bus.operator ?? busOperatorRef.current;
 	}
 
+	// Icon inputs that can change between polls. The Christmas character hashes
+	// the vehicle label, which may arrive after the first ping; rebuilding on
+	// change keeps the marker in step with the popup's sound button.
+	function busIconKey(bus: BusVehicle): string {
+		if (bus.stale) return "stale";
+		return christmasActive
+			? busChristmasCharacter(bus, operatorForBus(bus))
+			: "live";
+	}
+
 	// -------------------------------------------------------------------------
 	// Variant branch style helpers.
 	//
@@ -225,6 +242,10 @@ export function useBusMarkers({
 		trip: BusTripPopupData | null,
 	): string {
 		return buildBusPopupContentHTML(bus, trip, {
+			christmasCharacter:
+				christmasActive && !bus.stale
+					? busChristmasCharacter(bus, operatorForBus(bus))
+					: undefined,
 			showRouteJump: Boolean(
 				onSelectBusRouteRef.current &&
 					currentBusRouteRef.current !== bus.routeShortName,
@@ -233,6 +254,7 @@ export function useBusMarkers({
 	}
 
 	function wireRouteJumpButton(popup: L.Popup) {
+		bindChristmasSound(popup.getElement?.());
 		bindBusRouteJumpButton(popup.getElement?.(), (route, dir, operator) => {
 			leafletMap.current?.closePopup();
 			if (onRouteJump.current) {
@@ -414,10 +436,12 @@ export function useBusMarkers({
 				const prevTimestamp = existing.bus.timestamp;
 				const isDuplicate = prevTimestamp === bus.timestamp;
 
-				// Always: icon swap if stale flipped, routeLine backfill, bus ref
+				// Always: icon swap if its inputs changed, routeLine backfill, bus ref
 				// refresh — these matter regardless of GPS freshness.
-				if (existing.bus.stale !== bus.stale) {
+				const iconKey = busIconKey(bus);
+				if (existing.iconKey !== iconKey) {
 					existing.marker.setIcon(makeBusMarkerIcon(bus, operatorForBus(bus)));
+					existing.iconKey = iconKey;
 				}
 				if (!existing.routeLine && lineInfo) {
 					existing.routeLine = lineInfo.routeLine;
@@ -560,6 +584,7 @@ export function useBusMarkers({
 				busMarkers.current.set(bus.tripId, {
 					marker,
 					bus,
+					iconKey: busIconKey(bus),
 					targetLat: bus.lat,
 					targetLng: bus.lng,
 					correctionFromLat: bus.lat,
