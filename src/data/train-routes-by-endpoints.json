@@ -1,17 +1,13 @@
 {
-  "malahide|bray (daly)": {
-    "routeId": "BRAY-HOWTH-I",
-    "directionId": 1
-  },
-  "howth|bray (daly)": {
-    "routeId": "BRAY-HOWTH-I",
-    "directionId": 1
-  },
   "howth|greystones": {
     "routeId": "BRAY-HOWTH-I",
     "directionId": 1
   },
-  "malahide|connolly": {
+  "malahide|bray (daly)": {
+    "routeId": "BRAY-HOWTH-I",
+    "directionId": 1
+  },
+  "malahide|greystones": {
     "routeId": "BRAY-HOWTH-I",
     "directionId": 1
   },
@@ -19,7 +15,15 @@
     "routeId": "BRAY-HOWTH-I",
     "directionId": 1
   },
-  "malahide|greystones": {
+  "howth|bray (daly)": {
+    "routeId": "BRAY-HOWTH-I",
+    "directionId": 1
+  },
+  "malahide|connolly": {
+    "routeId": "BRAY-HOWTH-I",
+    "directionId": 1
+  },
+  "dun laoghaire (mallin)|greystones": {
     "routeId": "BRAY-HOWTH-I",
     "directionId": 1
   },
@@ -59,13 +63,17 @@
     "routeId": "BRAY-HOWTH-O",
     "directionId": 0
   },
-  "bray (daly)|connolly": {
-    "routeId": "DUB-EUROPORT-I",
-    "directionId": 1
-  },
   "greystones|connolly": {
     "routeId": "BRAY-HOWTH-O",
     "directionId": 0
+  },
+  "greystones|dun laoghaire (mallin)": {
+    "routeId": "BRAY-HOWTH-O",
+    "directionId": 0
+  },
+  "bray (daly)|connolly": {
+    "routeId": "DUB-EUROPORT-I",
+    "directionId": 1
   },
   "belfast|connolly": {
     "routeId": "DUB-BFT-I",
@@ -155,7 +163,15 @@
     "routeId": "DUB-EUROPORT-I",
     "directionId": 1
   },
+  "gorey|greystones": {
+    "routeId": "DUB-EUROPORT-I",
+    "directionId": 1
+  },
   "grand canal dock|drogheda (macbride)": {
+    "routeId": "DUB-EUROPORT-I",
+    "directionId": 1
+  },
+  "rosslare europort|greystones": {
     "routeId": "DUB-EUROPORT-I",
     "directionId": 1
   },
@@ -172,6 +188,10 @@
     "directionId": 1
   },
   "connolly|rosslare europort": {
+    "routeId": "DUB-EUROPORT-O",
+    "directionId": 0
+  },
+  "greystones|rosslare europort": {
     "routeId": "DUB-EUROPORT-O",
     "directionId": 0
   },
