@@ -274,29 +274,23 @@ export function getTripShapeId(
 	}
 }
 
-const lastStopSecStmtMap = new Map<Operator, ReturnType<Database["prepare"]>>();
+const tripBoundsStmtMap = new Map<Operator, ReturnType<Database["prepare"]>>();
 
-// Lightweight lookup for the stale-trip flag — we only need the last stop's
-// arrival time, not the full stop list (which getTripScheduledStops returns).
-export function getTripLastStopSec(
+export function getTripScheduleBounds(
 	operator: Operator,
 	tripId: string,
-): number | null {
+): { startSec: number; endSec: number } | null {
 	const db = getScheduleDb(operator);
 	if (!db) return null;
 	try {
-		if (!lastStopSecStmtMap.has(operator)) {
-			lastStopSecStmtMap.set(
-				operator,
-				db.prepare(
-					"SELECT arrival_sec FROM stop_times WHERE trip_id = ? ORDER BY stop_sequence DESC LIMIT 1",
-				),
-			);
+		let stmt = tripBoundsStmtMap.get(operator);
+		if (!stmt) {
+			stmt = db.prepare(`SELECT arrival_sec AS endSec,
+				(SELECT arrival_sec FROM stop_times WHERE trip_id = ?1 ORDER BY stop_sequence LIMIT 1) AS startSec
+				FROM stop_times WHERE trip_id = ?1 ORDER BY stop_sequence DESC LIMIT 1`);
+			tripBoundsStmtMap.set(operator, stmt);
 		}
-		const row = lastStopSecStmtMap.get(operator)?.get(tripId) as
-			| { arrival_sec?: number }
-			| undefined;
-		return row?.arrival_sec ?? null;
+		return stmt.get(tripId) as { startSec: number; endSec: number } | null;
 	} catch {
 		return null;
 	}

@@ -2,6 +2,7 @@ import { errToMeta, log } from "../logger";
 import type { BusVehicle, RealtimeHealth } from "../types";
 import { isInServiceHours } from "../utils";
 import { ageSec, statusFromAge } from "./realtimeHealth";
+import { parseServiceDay } from "./timing";
 
 const NTA_VEHICLES_URL =
 	"https://api.nationaltransport.ie/gtfsr/v2/Vehicles?format=json";
@@ -21,11 +22,16 @@ const NTA_REFRESH_WATCHDOG_MS = NTA_FETCH_TIMEOUT_MS * 2;
 export type GtfsVehiclePosition = Omit<
 	BusVehicle,
 	"routeShortName" | "shapeId" | "stale"
->;
+> & { serviceDay?: number };
 
 type GtfsEntity = {
 	vehicle?: {
-		trip?: { trip_id?: string; route_id?: string; direction_id?: number };
+		trip?: {
+			trip_id?: string;
+			route_id?: string;
+			direction_id?: number;
+			start_date?: string;
+		};
 		position?: {
 			latitude?: number;
 			longitude?: number;
@@ -135,6 +141,7 @@ async function fetchVehicles(refreshId: number): Promise<void> {
 				timestamp: Number(vp.timestamp ?? 0),
 				label: vp.vehicle?.label ?? vp.vehicle?.id ?? "",
 				directionId: vp.trip?.direction_id ?? 0,
+				serviceDay: parseServiceDay(vp.trip?.start_date),
 			});
 		}
 

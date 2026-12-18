@@ -11,7 +11,7 @@ import {
 	operatorRouteByShortName,
 	operatorRoutes,
 } from "./schedules";
-import type { LiveTripData } from "./timing";
+import type { LiveTripData, TripClock } from "./timing";
 import type { GtfsVehiclePosition } from "./vehicles";
 
 export type OperatorBusVehicle = BusVehicle & { operator: Operator };
@@ -52,14 +52,14 @@ export function getBusVehiclesByRouteFromCache({
 	direction,
 	vehicles,
 	tripUpdates,
-	nowSec,
+	clock,
 }: {
 	operator: Operator;
 	shortName: string;
 	direction?: number;
 	vehicles: readonly GtfsVehiclePosition[];
 	tripUpdates: ReadonlyMap<string, LiveTripData>;
-	nowSec: number;
+	clock: TripClock;
 }): BusVehicle[] {
 	const route = operatorRouteByShortName[operator].get(shortName.toLowerCase());
 	if (!route) return [];
@@ -70,7 +70,7 @@ export function getBusVehiclesByRouteFromCache({
 		if (v.routeId !== route.id) continue;
 		if (direction !== undefined && v.directionId !== direction) continue;
 		result.push(
-			enrichBusVehicle(operator, v, route, shapeMap, tripUpdates, nowSec),
+			enrichBusVehicle(operator, v, route, shapeMap, tripUpdates, clock),
 		);
 	}
 	return result;
@@ -80,12 +80,12 @@ export function getAllBusVehiclesFromCache({
 	operator,
 	vehicles,
 	tripUpdates,
-	nowSec,
+	clock,
 }: {
 	operator: Operator;
 	vehicles: readonly GtfsVehiclePosition[];
 	tripUpdates: ReadonlyMap<string, LiveTripData>;
-	nowSec: number;
+	clock: TripClock;
 }): BusVehicle[] {
 	const routeById = operatorRouteById[operator];
 
@@ -95,7 +95,7 @@ export function getAllBusVehiclesFromCache({
 		const route = routeById.get(v.routeId);
 		if (!route) continue;
 		result.push(
-			enrichBusVehicle(operator, v, route, shapeMap, tripUpdates, nowSec),
+			enrichBusVehicle(operator, v, route, shapeMap, tripUpdates, clock),
 		);
 	}
 	return result;
@@ -104,13 +104,13 @@ export function getAllBusVehiclesFromCache({
 export function getAllOperatorsBusVehiclesFromCache({
 	vehicles,
 	tripUpdates,
-	nowSec,
+	clock,
 	bounds,
 	includeTripIds = new Set(),
 }: {
 	vehicles: readonly GtfsVehiclePosition[];
 	tripUpdates: ReadonlyMap<string, LiveTripData>;
-	nowSec: number;
+	clock: TripClock;
 	bounds?: VehicleBounds;
 	includeTripIds?: ReadonlySet<string>;
 }): OperatorBusVehicle[] {
@@ -133,7 +133,7 @@ export function getAllOperatorsBusVehiclesFromCache({
 				match.route,
 				shapeMap,
 				tripUpdates,
-				nowSec,
+				clock,
 			),
 			operator: match.operator,
 		});
@@ -147,13 +147,20 @@ function enrichBusVehicle(
 	route: BusRoute,
 	shapeMap: ReadonlyMap<string, string>,
 	tripUpdates: ReadonlyMap<string, LiveTripData>,
-	nowSec: number,
+	clock: TripClock,
 ): BusVehicle {
+	const { serviceDay, ...position } = vehicle;
 	return {
-		...vehicle,
+		...position,
 		operator,
 		routeShortName: route.shortName,
 		shapeId: shapeMap.get(vehicle.tripId) ?? null,
-		stale: isTripEnded(operator, vehicle.tripId, nowSec, tripUpdates),
+		stale: isTripEnded(
+			operator,
+			vehicle.tripId,
+			clock,
+			tripUpdates,
+			serviceDay,
+		),
 	};
 }
