@@ -427,10 +427,6 @@
     "routeId": "DUB-WATERFORD-I",
     "directionId": 1
   },
-  "thomastown|dublin heuston": {
-    "routeId": "DUB-WATERFORD-I",
-    "directionId": 1
-  },
   "dublin heuston|newbridge": {
     "routeId": "DUB-WATERFORD-O",
     "directionId": 0
