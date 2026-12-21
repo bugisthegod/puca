@@ -31,10 +31,6 @@
     "routeId": "BRAY-HOWTH-I",
     "directionId": 1
   },
-  "dublin pearse|howth": {
-    "routeId": "BRAY-HOWTH-O",
-    "directionId": 0
-  },
   "bray (daly)|malahide": {
     "routeId": "BRAY-HOWTH-O",
     "directionId": 0
@@ -134,10 +130,6 @@
   "drogheda (macbride)|grand canal dock": {
     "routeId": "DUB-DRO/DUN-I",
     "directionId": 1
-  },
-  "dublin pearse|dundalk (clarke)": {
-    "routeId": "DUB-DRO/DUN-O",
-    "directionId": 0
   },
   "connolly|drogheda (macbride)": {
     "routeId": "DUB-DRO/DUN-O",
@@ -295,10 +287,6 @@
     "routeId": "DUB-MAYNOOTH-I",
     "directionId": 1
   },
-  "dublin pearse|maynooth": {
-    "routeId": "DUB-MAYNOOTH-O",
-    "directionId": 0
-  },
   "connolly|maynooth": {
     "routeId": "DUB-MAYNOOTH-O",
     "directionId": 0
@@ -316,6 +304,10 @@
     "directionId": 0
   },
   "grand canal dock|maynooth": {
+    "routeId": "DUB-MAYNOOTH-O",
+    "directionId": 0
+  },
+  "dublin pearse|maynooth": {
     "routeId": "DUB-MAYNOOTH-O",
     "directionId": 0
   },
@@ -346,10 +338,6 @@
   "hazelhatch and celbridge|connolly": {
     "routeId": "DUB-PORTLAOIS-I",
     "directionId": 1
-  },
-  "dublin pearse|kildare": {
-    "routeId": "DUB-PORTLAOIS-O",
-    "directionId": 0
   },
   "dublin heuston|portlaoise": {
     "routeId": "DUB-PORTLAOIS-O",
