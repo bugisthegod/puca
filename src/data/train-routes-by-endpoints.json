@@ -1,21 +1,5 @@
 {
-  "howth|greystones": {
-    "routeId": "BRAY-HOWTH-I",
-    "directionId": 1
-  },
-  "malahide|bray (daly)": {
-    "routeId": "BRAY-HOWTH-I",
-    "directionId": 1
-  },
-  "malahide|greystones": {
-    "routeId": "BRAY-HOWTH-I",
-    "directionId": 1
-  },
   "connolly|greystones": {
-    "routeId": "BRAY-HOWTH-I",
-    "directionId": 1
-  },
-  "howth|bray (daly)": {
     "routeId": "BRAY-HOWTH-I",
     "directionId": 1
   },
@@ -23,23 +7,7 @@
     "routeId": "BRAY-HOWTH-I",
     "directionId": 1
   },
-  "dun laoghaire (mallin)|greystones": {
-    "routeId": "BRAY-HOWTH-I",
-    "directionId": 1
-  },
-  "howth|connolly": {
-    "routeId": "BRAY-HOWTH-I",
-    "directionId": 1
-  },
   "bray (daly)|malahide": {
-    "routeId": "BRAY-HOWTH-O",
-    "directionId": 0
-  },
-  "greystones|howth": {
-    "routeId": "BRAY-HOWTH-O",
-    "directionId": 0
-  },
-  "dublin pearse|malahide": {
     "routeId": "BRAY-HOWTH-O",
     "directionId": 0
   },
@@ -59,6 +27,14 @@
     "routeId": "BRAY-HOWTH-O",
     "directionId": 0
   },
+  "malahide|bray (daly)": {
+    "routeId": "BRAY-HOWTH-I",
+    "directionId": 1
+  },
+  "greystones|howth": {
+    "routeId": "BRAY-HOWTH-O",
+    "directionId": 0
+  },
   "greystones|connolly": {
     "routeId": "BRAY-HOWTH-O",
     "directionId": 0
@@ -66,6 +42,26 @@
   "greystones|dun laoghaire (mallin)": {
     "routeId": "BRAY-HOWTH-O",
     "directionId": 0
+  },
+  "howth|bray (daly)": {
+    "routeId": "BRAY-HOWTH-I",
+    "directionId": 1
+  },
+  "howth|connolly": {
+    "routeId": "BRAY-HOWTH-I",
+    "directionId": 1
+  },
+  "howth|greystones": {
+    "routeId": "BRAY-HOWTH-I",
+    "directionId": 1
+  },
+  "malahide|greystones": {
+    "routeId": "BRAY-HOWTH-I",
+    "directionId": 1
+  },
+  "connolly|bray (daly)": {
+    "routeId": "BRAY-HOWTH-I",
+    "directionId": 1
   },
   "bray (daly)|connolly": {
     "routeId": "DUB-EUROPORT-I",
@@ -78,10 +74,6 @@
   "connolly|belfast": {
     "routeId": "DUB-BFT-O",
     "directionId": 0
-  },
-  "connolly|bray (daly)": {
-    "routeId": "BRAY-HOWTH-I",
-    "directionId": 1
   },
   "cork (kent)|dublin heuston": {
     "routeId": "DUB-CORK-I",
@@ -130,6 +122,14 @@
   "drogheda (macbride)|grand canal dock": {
     "routeId": "DUB-DRO/DUN-I",
     "directionId": 1
+  },
+  "dun laoghaire (mallin)|greystones": {
+    "routeId": "BRAY-HOWTH-I",
+    "directionId": 1
+  },
+  "dublin pearse|dundalk (clarke)": {
+    "routeId": "DUB-DRO/DUN-O",
+    "directionId": 0
   },
   "connolly|drogheda (macbride)": {
     "routeId": "DUB-DRO/DUN-O",
@@ -287,6 +287,10 @@
     "routeId": "DUB-MAYNOOTH-I",
     "directionId": 1
   },
+  "dublin pearse|maynooth": {
+    "routeId": "DUB-MAYNOOTH-O",
+    "directionId": 0
+  },
   "connolly|maynooth": {
     "routeId": "DUB-MAYNOOTH-O",
     "directionId": 0
@@ -304,10 +308,6 @@
     "directionId": 0
   },
   "grand canal dock|maynooth": {
-    "routeId": "DUB-MAYNOOTH-O",
-    "directionId": 0
-  },
-  "dublin pearse|maynooth": {
     "routeId": "DUB-MAYNOOTH-O",
     "directionId": 0
   },
@@ -338,6 +338,10 @@
   "hazelhatch and celbridge|connolly": {
     "routeId": "DUB-PORTLAOIS-I",
     "directionId": 1
+  },
+  "dublin pearse|kildare": {
+    "routeId": "DUB-PORTLAOIS-O",
+    "directionId": 0
   },
   "dublin heuston|portlaoise": {
     "routeId": "DUB-PORTLAOIS-O",
@@ -467,7 +471,15 @@
     "routeId": "DUB-WESTPORT-O",
     "directionId": 0
   },
+  "sixmilebridge|limerick (colbert)": {
+    "routeId": "GALWAY-LIM-I",
+    "directionId": 0
+  },
   "galway (ceannt)|limerick (colbert)": {
+    "routeId": "GALWAY-LIM-I",
+    "directionId": 1
+  },
+  "galway (ceannt)|ennis": {
     "routeId": "GALWAY-LIM-I",
     "directionId": 1
   },
@@ -483,15 +495,15 @@
     "routeId": "GALWAY-LIM-I",
     "directionId": 1
   },
-  "galway (ceannt)|ennis": {
-    "routeId": "GALWAY-LIM-I",
-    "directionId": 1
-  },
   "limerick (colbert)|galway (ceannt)": {
     "routeId": "GALWAY-LIM-O",
     "directionId": 0
   },
   "limerick (colbert)|ennis": {
+    "routeId": "GALWAY-LIM-O",
+    "directionId": 0
+  },
+  "ennis|galway (ceannt)": {
     "routeId": "GALWAY-LIM-O",
     "directionId": 0
   },
@@ -549,6 +561,14 @@
   },
   "mallow|cobh": {
     "routeId": "MAL-COBH-O",
+    "directionId": 0
+  },
+  "dublin pearse|howth": {
+    "routeId": "BRAY-HOWTH-O",
+    "directionId": 0
+  },
+  "dublin pearse|malahide": {
+    "routeId": "BRAY-HOWTH-O",
     "directionId": 0
   }
 }
