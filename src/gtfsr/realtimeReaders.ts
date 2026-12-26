@@ -3,7 +3,6 @@ import type {
 	BusOperator as Operator,
 	VehicleBounds,
 } from "../types";
-import { dublinSecondsSinceMidnight } from "../utils";
 import {
 	type BusStopArrival,
 	getBusStopArrivals as getBusStopArrivalsFromCache,
@@ -14,6 +13,7 @@ import {
 	getBusVehiclesByRouteFromCache,
 	type OperatorBusVehicle,
 } from "./busVehicles";
+import { createTripClock } from "./timing";
 import { getBusTripStopsFromCache, type TripUpdate } from "./trips";
 import {
 	getCachedTripUpdates,
@@ -78,7 +78,7 @@ export async function getBusTripStops(
 		tripId,
 		tripUpdates: getCachedTripUpdates({ refreshIfStale: true }),
 		vehicles: getCachedVehicles(),
-		nowSec: dublinSecondsSinceMidnight(),
+		clock: createTripClock(),
 	});
 }
 
@@ -93,7 +93,7 @@ export async function getBusVehiclesByRoute(
 		direction,
 		vehicles: getCachedVehicles({ refreshIfStale: true }),
 		tripUpdates: getCachedTripUpdates({ refreshIfStale: true }),
-		nowSec: dublinSecondsSinceMidnight(),
+		clock: createTripClock(),
 	});
 }
 
@@ -104,7 +104,7 @@ export async function getAllBusVehicles(
 		operator,
 		vehicles: getCachedVehicles({ refreshIfStale: true }),
 		tripUpdates: getCachedTripUpdates({ refreshIfStale: true }),
-		nowSec: dublinSecondsSinceMidnight(),
+		clock: createTripClock(),
 	});
 }
 
@@ -115,7 +115,7 @@ export async function getAllOperatorsBusVehicles(
 	return getAllOperatorsBusVehiclesFromCache({
 		vehicles: getCachedVehicles({ refreshIfStale: true }),
 		tripUpdates: getCachedTripUpdates({ refreshIfStale: true }),
-		nowSec: dublinSecondsSinceMidnight(),
+		clock: createTripClock(),
 		bounds,
 		includeTripIds: new Set(includeTripIds),
 	});
@@ -133,6 +133,6 @@ export async function getBusStopArrivals(
 		limit,
 		tripUpdates,
 		vehicles: getCachedVehicles(),
-		nowSec: dublinSecondsSinceMidnight(),
+		clock: createTripClock(),
 	});
 }
