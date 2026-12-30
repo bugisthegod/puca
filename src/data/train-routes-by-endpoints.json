@@ -259,10 +259,6 @@
     "routeId": "DUB-MAYNOOTH-I",
     "directionId": 1
   },
-  "maynooth|docklands": {
-    "routeId": "DUB-MAYNOOTH-I",
-    "directionId": 1
-  },
   "m3 parkway|docklands": {
     "routeId": "DUB-MAYNOOTH-I",
     "directionId": 1
@@ -296,10 +292,6 @@
     "directionId": 0
   },
   "clonsilla|m3 parkway": {
-    "routeId": "DUB-MAYNOOTH-O",
-    "directionId": 0
-  },
-  "docklands|maynooth": {
     "routeId": "DUB-MAYNOOTH-O",
     "directionId": 0
   },

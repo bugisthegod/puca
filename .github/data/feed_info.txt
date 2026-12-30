@@ -1,2 +1,2 @@
 feed_publisher_name,feed_publisher_url,feed_lang,feed_start_date,feed_end_date,feed_version,feed_contact_email
-National Transport Authority,https://www.nationaltransport.ie/,en,20261227,20271227,42F2521D-7C54-4E23-9CBC-C117D6EFD800,apisupport@nationaltransport.ie
+National Transport Authority,https://www.nationaltransport.ie/,en,20261229,20271229,274B64C1-90B0-4BDC-96B8-C333952943DA,apisupport@nationaltransport.ie
