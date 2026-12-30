@@ -12,7 +12,7 @@ import {
 	useRef,
 	useState,
 } from "react";
-import type { Station } from "../../types";
+import type { Mode, Station } from "../../types";
 import type { MapView } from "../session";
 import { getStationsOnce } from "../stationsClient";
 import {
@@ -21,7 +21,6 @@ import {
 	GEOLOCATION_MAX_AGE_MS,
 	parseCachedFix,
 } from "./locationLogic";
-import type { Mode } from "./useVehicleMap";
 
 // This browser key is public; restrict its allowed websites in CARTO.
 const CARTO_API_KEY = process.env.PUBLIC_CARTO_API_KEY ?? "";

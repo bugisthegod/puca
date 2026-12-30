@@ -5,8 +5,9 @@ import {
 	useEffect,
 	useRef,
 } from "react";
-import type { BusOperator, FocusContext } from "../../types";
+import type { BusOperator, FocusContext, Mode } from "../../types";
 import { clearBusRouteLine } from "./busAnimation";
+import type { BusMarkerEntry } from "./busMarkerEntry";
 import { getMapFitPadding } from "./mapFitPadding";
 import {
 	buildRouteLine,
@@ -14,8 +15,6 @@ import {
 	projectOntoRoute,
 	segmentLengthM,
 } from "./routeProjection";
-import type { BusMarkerEntry } from "./useBusMarkers";
-import type { Mode } from "./useVehicleMap";
 
 function operatorColor(op: BusOperator): string {
 	return op === "buseireann"

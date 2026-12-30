@@ -3,11 +3,11 @@ import { readRealtimeHealth } from "../../realtime";
 import type {
 	BusOperator,
 	BusVehicle,
+	Mode,
 	RealtimeHealth,
 	Train,
 } from "../../types";
 import { isInServiceHours } from "../../utils";
-import type { Mode } from "./useVehicleMap";
 
 export function vehiclePollingResetKey(
 	mode: Mode,

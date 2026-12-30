@@ -11,6 +11,7 @@ import type {
 	BusVehicle,
 	FocusContext,
 	LuasStop,
+	Mode,
 	RealtimeHealth,
 	Train,
 	TrainFocusSummary,
@@ -28,8 +29,6 @@ import { useMapInstance } from "./useMapInstance";
 import type { FocusTrainResult } from "./useTrainMarkers";
 import { useTrainMarkers } from "./useTrainMarkers";
 import { shouldUseUnclusteredBusLayer } from "./visibleBuses";
-
-export type Mode = "train" | "bus" | "luas";
 
 const ROUTE_MIN_ANIM_DURATION_MS = 5_000;
 const ROUTE_MAX_ANIM_DURATION_MS = 60_000;
