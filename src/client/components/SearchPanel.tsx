@@ -9,7 +9,6 @@ import { type Favorites, hasTrain, type TrainFavorite } from "../favorites";
 import type { FocusTrainResult } from "../hooks/useTrainMarkers";
 import { useLocale } from "../i18n";
 import { getStationsOnce } from "../stationsClient";
-import ChristmasSleepingPuca from "./ChristmasSleepingPuca";
 import FavStar from "./FavStar";
 
 const DEPARTURE_GRACE_SECONDS = 10 * 60;
@@ -494,7 +493,6 @@ function SearchPanel({
 						) : (
 							<div className="search-result-header">
 								<span className="search-result-msg no-results">
-									<ChristmasSleepingPuca />
 									{t("train.search.results.empty")}
 								</span>
 								{from && to && (

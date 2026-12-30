@@ -99,11 +99,8 @@ describe("Christmas character sounds", () => {
 		expect(snowman?.stopped).toBe(false);
 	});
 
-	test("the gift bus is static artwork with no recording", async () => {
-		const { christmasSoundButton, playChristmasSound } = await christmas();
-		const art = christmasSoundButton("gift-bus", "Play");
-		expect(art).toContain("gift-bus.webp");
-		expect(art).not.toContain("<button");
+	test("the gift bus has no recording", async () => {
+		const { playChristmasSound } = await christmas();
 		await playChristmasSound("gift-bus");
 		expect(urls).toHaveLength(0);
 	});

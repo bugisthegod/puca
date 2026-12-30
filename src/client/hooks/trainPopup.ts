@@ -6,7 +6,6 @@ import {
 	parseRoute,
 	parseTrainProgress,
 } from "../../utils";
-import { christmasActive, christmasSoundButton } from "../christmas";
 import { t } from "../i18n";
 
 type TrainRoute = ReturnType<typeof parseRoute>;
@@ -143,10 +142,7 @@ function buildTrainPopupShell(
 ): string {
 	return `
     <div class="popup-content">
-      <div class="popup-summary">
-        <div>${trainPopupHeader(train, movements)}</div>
-        ${christmasActive ? christmasSoundButton("train", t("christmas.sound")) : ""}
-      </div>
+      ${trainPopupHeader(train, movements)}
       ${bodyHtml}
     </div>
   `;

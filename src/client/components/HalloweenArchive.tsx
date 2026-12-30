@@ -9,7 +9,6 @@ import { useEffect, useRef, useState } from "react";
 import {
 	CHRISTMAS_ASSETS,
 	CHRISTMAS_BUS_ART,
-	christmasActive,
 	playChristmasSound,
 	stopChristmasSound,
 } from "../christmas";
@@ -52,10 +51,8 @@ const halloweenCharacters = CHARACTERS.map(([file, label, sound]) => ({
 
 export default function HalloweenArchive({
 	christmas = false,
-	onOpenTicket,
 }: {
 	christmas?: boolean;
-	onOpenTicket?: () => void;
 }) {
 	const characters = christmas ? christmasCharacters : halloweenCharacters;
 	const cardCount = characters.length + 1;
@@ -100,9 +97,8 @@ export default function HalloweenArchive({
 				type="button"
 				className="about-halloween-link"
 				aria-haspopup="dialog"
-				aria-controls={onOpenTicket ? undefined : `${id}-cards`}
+				aria-controls={`${id}-cards`}
 				onClick={() => {
-					if (onOpenTicket) return onOpenTicket();
 					setOpen(!open);
 					setActive(0);
 				}}
@@ -126,11 +122,7 @@ export default function HalloweenArchive({
 					</small>
 				</span>
 				<span className="halloween-archive__badge">
-					{t(
-						christmas && christmasActive
-							? "christmas.live"
-							: "halloween.archive.ended",
-					)}
+					{t("halloween.archive.ended")}
 				</span>
 				<ArrowUpRight size={18} aria-hidden="true" />
 			</button>

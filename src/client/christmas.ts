@@ -1,9 +1,4 @@
-import type { BusOperator, BusVehicle } from "../types";
-
 export const CHRISTMAS_ASSETS = "/events/christmas-2026";
-export const CHRISTMAS_START = Date.UTC(2026, 11, 16);
-export const CHRISTMAS_END = Date.UTC(2027, 0, 1);
-export const CHRISTMAS_SEEN_KEY = "puca-christmas-2026-seen";
 
 export const CHRISTMAS_BUS_ART = [
 	"gift-bus",
@@ -13,36 +8,6 @@ export const CHRISTMAS_BUS_ART = [
 	"snowman",
 ] as const;
 export type ChristmasCharacter = (typeof CHRISTMAS_BUS_ART)[number] | "train";
-
-// Keep artwork consistent for the life of the current page and its map markers.
-const openedAt = Date.now();
-export const christmasActive =
-	openedAt >= CHRISTMAS_START && openedAt < CHRISTMAS_END;
-export const christmasAvailable = openedAt >= CHRISTMAS_START;
-
-export function busChristmasCharacter(bus: BusVehicle, operator: BusOperator) {
-	const identity = `${operator}:${bus.label || bus.tripId}`;
-	let hash = 2166136261;
-	for (const character of identity) {
-		hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
-	}
-	return (
-		CHRISTMAS_BUS_ART[(hash >>> 0) % CHRISTMAS_BUS_ART.length] ?? "gift-bus"
-	);
-}
-
-export function christmasArtwork(character: ChristmasCharacter, size: number) {
-	return `<img src="${CHRISTMAS_ASSETS}/${character}.webp" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false" />`;
-}
-
-export function christmasSoundButton(
-	character: ChristmasCharacter,
-	label: string,
-) {
-	if (character === "gift-bus")
-		return `<span class="christmas-sound">${christmasArtwork(character, 56)}</span>`;
-	return `<button class="christmas-sound" type="button" data-christmas-sound="${character}" aria-label="${label}">${christmasArtwork(character, 56)}</button>`;
-}
 
 // Web Audio rather than <audio>, matching halloweenSound.ts: iOS ignores
 // HTMLMediaElement.volume, and media elements play through the silent switch
@@ -115,18 +80,6 @@ export async function playChristmasSound(character: ChristmasCharacter) {
 		currentSource = source;
 		source.start();
 	} catch {
-		// Audio may be unavailable or blocked; keep the popup usable.
+		// Audio may be unavailable or blocked; keep the card usable.
 	}
-}
-
-export function bindChristmasSound(root: HTMLElement | null | undefined) {
-	const button = root?.querySelector<HTMLButtonElement>(
-		"button.christmas-sound",
-	);
-	if (!button) return;
-	const character = button.dataset.christmasSound as ChristmasCharacter;
-	button.onclick = (event) => {
-		event.stopPropagation();
-		void playChristmasSound(character);
-	};
 }

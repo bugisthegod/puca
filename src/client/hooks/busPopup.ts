@@ -1,6 +1,5 @@
 import type { BusVehicle } from "../../types";
 import { escapeHtml } from "../../utils";
-import { type ChristmasCharacter, christmasSoundButton } from "../christmas";
 import { t as i18n } from "../i18n";
 
 export const PUCA_IMG_HTML =
@@ -24,7 +23,6 @@ export type BusTripPopupData = {
 
 export type BusPopupOptions = {
 	showRouteJump: boolean;
-	christmasCharacter?: ChristmasCharacter;
 };
 
 export function busPopupStatusFromDelay(sec: number | null): {
@@ -158,10 +156,8 @@ export function buildBusPopupHTML(
         <div class="popup-title">${escapeHtml(bus.routeShortName)}</div>
         ${jumpBtn}
       </div>
-      <div class="popup-summary">
-        <div>${originDest}${metaHtml}</div>
-        ${options.christmasCharacter ? christmasSoundButton(options.christmasCharacter, i18n("christmas.sound")) : ""}
-      </div>
+      ${originDest}
+      ${metaHtml}
       ${staleBanner}
       ${body}
     </div>
