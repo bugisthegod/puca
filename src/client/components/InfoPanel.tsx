@@ -1,7 +1,6 @@
 import React from "react";
-import type { BusOperator, TrainFocusSummary } from "../../types";
+import type { BusOperator, Mode, TrainFocusSummary } from "../../types";
 import { CHRISTMAS_ASSETS, christmasActive } from "../christmas";
-import type { Mode } from "../hooks/useVehicleMap";
 import type { t as translate } from "../i18n";
 import { useLocale } from "../i18n";
 import type { BusStopSummary } from "./BusSearchPanel";

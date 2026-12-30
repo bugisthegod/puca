@@ -1,6 +1,7 @@
 import type { Feature, LineString } from "geojson";
 import { useCallback, useEffect, useRef } from "react";
 import type {
+	Mode,
 	Station,
 	Train,
 	TrainFocusSummary,
@@ -32,7 +33,6 @@ import {
 	normalizedEndpointKey,
 	type TrainShapeLineInfo,
 } from "./trainShapeCache";
-import type { Mode } from "./useVehicleMap";
 
 // ---------------------------------------------------------------------------
 // Interpolation entry type

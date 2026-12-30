@@ -1,5 +1,5 @@
+import type { BusMarkerEntry } from "./busMarkerEntry";
 import { alongLookup } from "./routeProjection";
-import type { BusMarkerEntry } from "./useBusMarkers";
 
 const BLEND_DURATION_MS = 1500;
 
