@@ -1,0 +1,253 @@
+.alerts-fab {
+	position: fixed;
+	right: calc(12px + env(safe-area-inset-right));
+	bottom: calc(192px + env(safe-area-inset-bottom));
+	z-index: 1000;
+}
+
+.alerts-dialog {
+	position: fixed;
+	inset: 0;
+	margin: auto;
+	width: calc(100% - 48px);
+	padding: 0;
+}
+
+.alerts-dialog:not([open]) {
+	display: none;
+}
+
+.alerts-dialog::backdrop {
+	background: rgba(8, 8, 14, 0.62);
+	backdrop-filter: blur(4px) saturate(120%);
+	-webkit-backdrop-filter: blur(4px) saturate(120%);
+	animation: about-fade-in 0.2s ease-out;
+}
+
+.alerts-dialog__header {
+	padding: 19px 62px 13px 22px;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.09);
+}
+
+.alerts-dialog__header h2 {
+	margin: 0 0 2px;
+	font-size: 1.15rem;
+}
+
+.alerts-dialog__header a {
+	color: #50515e;
+	font-size: 0.75rem;
+	text-underline-offset: 2px;
+}
+
+.alerts-dialog__updated {
+	margin: 4px 0 0;
+	color: #50515e;
+	font-size: 0.75rem;
+}
+
+.alerts-dialog__scroll {
+	min-height: 0;
+	padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+}
+
+.alerts-dialog__filters {
+	padding: 10px 16px;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.09);
+	flex: none;
+}
+
+.alerts-dialog__modes {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-inline-size: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px;
+}
+
+.alerts-dialog__modes button {
+	background: #fff;
+	border: 1px solid #dcdce2;
+	color: #50515e;
+	min-height: 30px;
+	font: inherit;
+	border-radius: 999px;
+	padding: 4px 11px;
+	font-size: 0.75rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.alerts-dialog__modes button[aria-pressed="true"] {
+	background: #292a35;
+	color: #fff;
+	border-color: #292a35;
+}
+
+.alerts-card {
+	background: #fff;
+	border: 1px solid #dedee4;
+	border-radius: 12px;
+	overflow-wrap: anywhere;
+}
+
+.alerts-card + .alerts-card {
+	margin-top: 8px;
+}
+
+.alerts-card__toggle,
+.alerts-card--plain {
+	padding: 12px 14px;
+}
+
+.alerts-card__toggle {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	cursor: pointer;
+	border-radius: 12px;
+	width: 100%;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+}
+
+.alerts-card__tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px;
+	margin: 6px 0 7px;
+}
+
+.alerts-card__tags span {
+	padding: 2px 6px;
+	border-radius: 4px;
+	background: #f0f0f4;
+	color: #41424e;
+	font-size: 0.68rem;
+	font-weight: 650;
+}
+
+.alerts-card__tags .alerts-card__relevant {
+	background: #e2f0e9;
+	color: #22563c;
+}
+
+.alerts-card h3 {
+	margin: 0;
+	line-height: 1.3;
+	font-size: 0.925rem;
+}
+
+.alerts-card__places,
+.alerts-card__period,
+.alerts-card__body p,
+.alerts-dialog__status {
+	margin: 6px 0 0;
+	color: #50515e;
+	font-size: 0.8rem;
+	line-height: 1.5;
+}
+
+.alerts-card__period {
+	font-size: 0.72rem;
+}
+
+.alerts-card__chevron {
+	flex: none;
+	color: #50515e;
+	transition: transform var(--motion-fast);
+}
+
+.alerts-card__toggle[aria-expanded="true"] .alerts-card__chevron {
+	transform: rotate(180deg);
+}
+
+.alerts-card__content {
+	display: grid;
+	grid-template-rows: 1fr;
+	opacity: 1;
+	transition:
+		grid-template-rows 240ms ease-in-out,
+		opacity 180ms ease-in-out;
+}
+
+.alerts-card__content[inert] {
+	grid-template-rows: 0fr;
+	opacity: 0;
+}
+
+.alerts-card__clip {
+	min-height: 0;
+	overflow: hidden;
+}
+
+.alerts-card__body {
+	border-top: 1px solid #e8e8ed;
+	padding: 3px 14px 14px;
+}
+
+.alerts-card__body p + p {
+	margin-top: 9px;
+}
+
+.alerts-card__body p.alerts-card__body-heading {
+	margin-top: 13px;
+	color: #292a35;
+	font-weight: 650;
+}
+
+.alerts-card__body-bullet {
+	padding-inline-start: 0.9em;
+	text-indent: -0.9em;
+}
+
+.alerts-card__time-range {
+	white-space: nowrap;
+}
+
+.alerts-card__body a {
+	display: inline-block;
+	margin-top: 10px;
+	color: #2f5848;
+	font-size: 0.8rem;
+	text-underline-offset: 2px;
+}
+
+@media (min-width: 601px) {
+	.bus-map-focus-control ~ .alerts-fab {
+		bottom: calc(240px + env(safe-area-inset-bottom));
+	}
+}
+
+@media (max-width: 600px) {
+	.alerts-fab {
+		bottom: calc(254px + env(safe-area-inset-bottom));
+	}
+
+	.alerts-dialog {
+		inset: auto 0 0;
+		width: 100%;
+	}
+
+	.alerts-dialog::before {
+		background: rgba(0, 0, 0, 0.16);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.alerts-dialog,
+	.alerts-dialog::backdrop {
+		animation: none;
+	}
+
+	.alerts-card__content,
+	.alerts-card__chevron {
+		transition: none;
+	}
+}

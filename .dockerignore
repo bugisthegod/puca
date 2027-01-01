@@ -6,4 +6,5 @@ gtfs
 README.md
 fly.toml
 src/data/*.db
+src/data/nta-service-alerts.json*
 docs/

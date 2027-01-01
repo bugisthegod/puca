@@ -41,7 +41,7 @@ type DisplaySearchResult = SearchResult & { warningAt: number | null };
 
 interface SearchPanelProps {
 	clockNow: number;
-	onSearch: (codes: string[]) => void;
+	onSearch: (codes: string[], stationCodes: string[]) => void;
 	onClear: () => void;
 	onTrainSelect: (
 		code: string,
@@ -199,14 +199,14 @@ function SearchPanel({
 			const activeCodes = data
 				.filter((r) => r.status === "running" || r.status === "ready")
 				.map((r) => r.code);
-			onSearch(activeCodes);
+			onSearch(activeCodes, [f, t]);
 			sessionStorage.setItem(
 				"search",
 				JSON.stringify({ from: f, to: t, fromQuery, toQuery }),
 			);
 		} catch {
 			setResults([]);
-			onSearch([]);
+			onSearch([], [f, t]);
 		} finally {
 			setLoading(false);
 		}

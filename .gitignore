@@ -37,6 +37,7 @@ __pycache__/
 
 # Generated SQLite databases
 src/data/*.db
+src/data/nta-service-alerts.json*
 
 # Raw GTFS static data (large; download fresh when regenerating data)
 gtfs/

@@ -9,17 +9,6 @@
 	z-index: 1000;
 }
 
-.about-fab__badge {
-	position: absolute;
-	top: 6px;
-	right: 6px;
-	width: 8px;
-	height: 8px;
-	border-radius: 50%;
-	background: #f05454;
-	box-shadow: 0 0 0 2px rgba(22, 22, 28, 0.9);
-}
-
 @media (max-width: 600px) {
 	.about-fab {
 		top: auto;

@@ -4,6 +4,7 @@ import type { BusOperator as Operator, RealtimeHealth } from "../types";
 import { OPERATORS } from "../types";
 import { isInServiceHours } from "../utils";
 import { getDbHealth } from "./schedules";
+import { startServiceAlertRefreshIfDue } from "./serviceAlerts";
 import {
 	getBusTripUpdateRealtimeHealth as getTripUpdateCacheHealth,
 	getTripUpdateCacheMeta,
@@ -56,14 +57,17 @@ export function startBackgroundPolling(): void {
 			log.error("nta.background_vehicles_failed", errToMeta(err)),
 		);
 	};
-	const tickTripUpdates = () => {
+	const tickTripUpdates = (allowAlerts = true) => {
+		const now = Date.now();
+		const refreshingAlerts = allowAlerts && startServiceAlertRefreshIfDue(now);
 		if (!isInServiceHours("bus")) return;
 		warnIfTickDelayed({
 			event: "nta.trip_updates.tick_delayed",
 			intervalMs: NTA_TRIP_UPDATES_INTERVAL_MS,
 			lastTickAt: lastTripUpdateTickAt,
 		});
-		lastTripUpdateTickAt = Date.now();
+		lastTripUpdateTickAt = now;
+		if (refreshingAlerts) return;
 		void refreshTripUpdatesIfDue().catch((err) =>
 			log.error("nta.background_trip_updates_failed", errToMeta(err)),
 		);
@@ -73,7 +77,7 @@ export function startBackgroundPolling(): void {
 	// restart doesn't wait 35s for vehicles. Stagger TripUpdates by 5s so the
 	// initial pair doesn't hit NTA in the same tick.
 	tickVehicles();
-	setTimeout(tickTripUpdates, 5_000);
+	setTimeout(() => tickTripUpdates(false), 5_000);
 
 	// Vehicles is the higher-priority stream (live GPS positions) -> 35s cadence.
 	setInterval(tickVehicles, NTA_VEHICLES_INTERVAL_MS);
