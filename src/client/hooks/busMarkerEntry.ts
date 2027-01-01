@@ -5,8 +5,6 @@ import type { BusTripPopupData } from "./busPopup";
 export interface BusMarkerEntry {
 	marker: L.Marker;
 	bus: BusVehicle;
-	// busIconKey() of the bus the marker icon was last built from.
-	iconKey: string;
 	tripData?: BusTripPopupData | null;
 	tripUpdatedAtMs?: number;
 	// Latest GPS lat/lng — used for viewport culling and as the off-route LERP target.

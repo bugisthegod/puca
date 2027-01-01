@@ -27,7 +27,6 @@ import {
 	stopSearchCacheKey,
 	type UnifiedResult,
 } from "./busSearchModel";
-import ChristmasSleepingPuca from "./ChristmasSleepingPuca";
 import FavStar from "./FavStar";
 
 export type {
@@ -669,7 +668,6 @@ function BusSearchPanel({
 										)}
 										{unifiedResults.length === 0 && (
 											<div className="search-empty">
-												<ChristmasSleepingPuca />
 												{t("bus.search.empty.any")}
 											</div>
 										)}

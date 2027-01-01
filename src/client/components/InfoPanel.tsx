@@ -1,6 +1,5 @@
 import React from "react";
 import type { BusOperator, Mode, TrainFocusSummary } from "../../types";
-import { CHRISTMAS_ASSETS, christmasActive } from "../christmas";
 import type { t as translate } from "../i18n";
 import { useLocale } from "../i18n";
 import type { BusStopSummary } from "./BusSearchPanel";
@@ -230,11 +229,7 @@ function OffHoursPanel({
 		<div id="info-panel" className={`off-hours-panel off-hours-panel--${mode}`}>
 			<img
 				className="off-hours-panel__puca"
-				src={
-					christmasActive
-						? `${CHRISTMAS_ASSETS}/sleeping.webp`
-						: "/puca-sleeping.svg?v=transparent-1"
-				}
+				src="/puca-sleeping.svg?v=transparent-1"
 				alt=""
 				aria-hidden="true"
 			/>
