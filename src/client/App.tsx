@@ -17,6 +17,7 @@ import type {
 	BusShape,
 	FocusContext,
 	LuasStop,
+	Mode,
 	TrainFocusSummary,
 	VehicleBounds,
 } from "../types";
@@ -59,7 +60,7 @@ import {
 } from "./favorites";
 import { useFavorites } from "./hooks/useFavorites";
 import { useToast } from "./hooks/useToast";
-import { type Mode, useVehicleMap } from "./hooks/useVehicleMap";
+import { useVehicleMap } from "./hooks/useVehicleMap";
 import { useVehiclePolling } from "./hooks/useVehiclePolling";
 import {
 	boundsSignature,

@@ -3,8 +3,8 @@ import {
 	clearBusRouteLine,
 	tickBusMarker,
 } from "../src/client/hooks/busAnimation";
+import type { BusMarkerEntry } from "../src/client/hooks/busMarkerEntry";
 import { tickTrainMarker } from "../src/client/hooks/trainAnimation";
-import type { BusMarkerEntry } from "../src/client/hooks/useBusMarkers";
 import type { TrainMarkerEntry } from "../src/client/hooks/useTrainMarkers";
 import { busAnimationDurationMs } from "../src/client/hooks/useVehicleMap";
 

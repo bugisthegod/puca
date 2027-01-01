@@ -52,6 +52,8 @@ export type TrainFocusSummary = {
 	isOriginStop: boolean;
 };
 
+export type Mode = "train" | "bus" | "luas";
+
 export type BusOperator = "dublinbus" | "buseireann" | "goahead";
 
 export const OPERATORS: readonly BusOperator[] = [
