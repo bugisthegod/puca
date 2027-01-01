@@ -1,8 +1,14 @@
 import { errToMeta, log } from "../logger";
-import type { RealtimeHealth } from "../types";
+import { OPERATORS, type RealtimeHealth } from "../types";
 import { isInServiceHours } from "../utils";
 import { ageSec, statusFromAge } from "./realtimeHealth";
-import type { LiveTripData } from "./timing";
+import { getTripScheduledStops, operatorRouteById } from "./schedules";
+import {
+	createTripClock,
+	type LiveTripData,
+	parseServiceDay,
+	resolveTripStopUpdates,
+} from "./timing";
 
 const NTA_TRIP_UPDATES_URL =
 	"https://api.nationaltransport.ie/gtfsr/v2/TripUpdates?format=json";
@@ -27,7 +33,13 @@ export type RawTripUpdateMap = Map<string, RawTripUpdate>;
 
 type GtfsTripUpdateEntity = {
 	trip_update?: {
-		trip?: { trip_id?: string; route_id?: string; direction_id?: number };
+		timestamp?: number | string;
+		trip?: {
+			trip_id?: string;
+			route_id?: string;
+			direction_id?: number;
+			start_date?: string;
+		};
 		stop_time_update?: Array<{
 			stop_sequence?: number;
 			stop_id?: string;
@@ -37,6 +49,13 @@ type GtfsTripUpdateEntity = {
 		}>;
 	};
 };
+
+function epochSeconds(value: number | string | undefined): number | undefined {
+	const time = Number(value);
+	return Number.isSafeInteger(time) && time > 0 && time <= 253402300799
+		? time
+		: undefined;
+}
 
 let tripUpdateCache: RawTripUpdateMap | null = null;
 let lastTripUpdateCall = 0;
@@ -123,27 +142,58 @@ async function fetchTripUpdates(refreshId: number): Promise<void> {
 		const data = await res.json();
 		const entities: GtfsTripUpdateEntity[] = data.entity ?? [];
 		const map: RawTripUpdateMap = new Map();
+		const observation = createTripClock().observation;
 
 		for (const entity of entities) {
 			const tu = entity.trip_update;
 			const tripId = tu?.trip?.trip_id;
 			if (!tripId) continue;
 
-			// Store raw stop IDs only - name resolution is operator-aware and done at read time.
+			const serviceDay = parseServiceDay(tu.trip?.start_date);
+			// Keep the raw stop ID for matching updates that omit stop_sequence.
 			const stopTimeUpdates = (tu.stop_time_update ?? []).map((s) => ({
 				sequence: s.stop_sequence ?? 0,
 				stopId: s.stop_id ?? "",
 				arrivalDelaySec: s.arrival?.delay ?? null,
+				arrivalTime: epochSeconds(s.arrival?.time),
 				departureDelaySec: s.departure?.delay ?? null,
+				departureTime: epochSeconds(s.departure?.time),
 				scheduleRelationship: s.schedule_relationship ?? "SCHEDULED",
 			}));
 
-			map.set(tripId, {
+			const update: RawTripUpdate = {
 				tripId,
 				routeId: tu.trip?.route_id ?? "",
 				directionId: tu.trip?.direction_id ?? 0,
+				serviceDay,
 				stopTimeUpdates,
-			});
+			};
+			if (
+				stopTimeUpdates.some(
+					({ sequence, stopId, arrivalTime, departureTime }) =>
+						(sequence === 0 && !!stopId) ||
+						(serviceDay === undefined &&
+							(arrivalTime !== undefined || departureTime !== undefined)),
+				)
+			) {
+				const operator = OPERATORS.find((op) =>
+					operatorRouteById[op].has(update.routeId),
+				);
+				if (operator)
+					resolveTripStopUpdates(
+						update,
+						getTripScheduledStops(operator, tripId),
+					);
+			}
+			if (update.serviceDay === undefined) {
+				const timestamp = epochSeconds(tu.timestamp);
+				update.firstObservation =
+					tripUpdateCache?.get(tripId)?.firstObservation ??
+					(timestamp === undefined
+						? observation
+						: createTripClock(new Date(timestamp * 1000)).observation);
+			}
+			map.set(tripId, update);
 		}
 
 		if (refreshId !== latestTripUpdateRefreshId) {
